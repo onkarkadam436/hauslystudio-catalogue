@@ -12,9 +12,13 @@ const availabilityRank = value => {
   return 4;
 };
 
+const availabilityOptions = ['Available', 'Out of stock', 'Made to order', 'Coming soon'];
+const normalizeStatus = value => String(value || '').trim().toLowerCase();
+
 export default function Home() {
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState('');
+  const [availability, setAvailability] = useState('All availability');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -49,9 +53,17 @@ export default function Home() {
       .map(item => item.product),
     [products]
   );
-  const filtered = orderedProducts.filter(p =>
-    [p.product_code, p.name, p.size].some(v => String(v || '').toLowerCase().includes(search.toLowerCase()))
-  );
+
+  const filtered = orderedProducts.filter(product => {
+    const matchesSearch = [product.product_code, product.name, product.size]
+      .some(value => String(value || '').toLowerCase().includes(search.toLowerCase()));
+    const status = normalizeStatus(product.availability);
+    const matchesAvailability = availability === 'All availability'
+      || (availability === 'Available' && ['available', 'in stock'].includes(status))
+      || (availability === 'Out of stock' && (status.includes('out of stock') || status.includes('unavailable')))
+      || status === normalizeStatus(availability);
+    return matchesSearch && matchesAvailability;
+  });
 
   return <>
     <section className="hero">
@@ -63,16 +75,20 @@ export default function Home() {
     <main className="catalogue">
       <div className="section-heading">
         <div><span className="eyebrow">EXPLORE OUR WORK</span><h2>Our Collection <span>({products.length})</span></h2></div>
-        <label className="search-box"><Search size={17}/><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search frames..."/></label>
+        <div className="catalogue-controls">
+          <label className="search-box"><Search size={17}/><input value={search} onChange={event => setSearch(event.target.value)} placeholder="Search frames..."/></label>
+          <label className="availability-filter"><span>Availability</span><select value={availability} onChange={event => setAvailability(event.target.value)} aria-label="Filter frames by availability"><option>All availability</option>{availabilityOptions.map(option => <option key={option}>{option}</option>)}</select></label>
+        </div>
       </div>
+      {!loading && !error && <p className="results-count">Showing {filtered.length} of {products.length} frames</p>}
       {loading
         ? <div className="notice">Loading collection…</div>
         : error
           ? <div className="notice error">{error}</div>
           : filtered.length
             ? <div className="product-grid">{filtered.map(product => <ProductCard key={product.id} product={product}/>)}</div>
-            : <div className="empty-state"><ImageIcon size={30}/><h3>{search ? 'No matching frames' : 'Collection coming soon'}</h3><p>{search ? 'Try another product name or code.' : 'Our frames will appear here as soon as they are added by the admin.'}</p></div>}
+            : <div className="empty-state"><ImageIcon size={30}/><h3>{search || availability !== 'All availability' ? 'No matching frames' : 'Collection coming soon'}</h3><p>{search || availability !== 'All availability' ? 'Try changing your search or availability filter.' : 'Our frames will appear here as soon as they are added by the admin.'}</p></div>}
     </main>
-    <footer className="footer"><span>© {new Date().getFullYear()} HAUSLY STUDIO</span><span>MADE WITH CARE · ENQUIRE ON WHATSAPP</span></footer>
+    <footer className="footer"><span>© {new Date().getFullYear()} HAUSLY STUDIO</span><a className="footer-instagram" href="https://www.instagram.com/hauslystudio.in" target="_blank" rel="noreferrer">FOLLOW US ON INSTAGRAM ↗</a><span>MADE WITH CARE · ENQUIRE ON WHATSAPP</span></footer>
   </>;
 }
