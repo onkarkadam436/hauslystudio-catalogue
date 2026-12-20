@@ -78,6 +78,9 @@ for delete
 to authenticated
 using (auth.uid() = 'REPLACE_WITH_ADMIN_AUTH_USER_UUID'::uuid);
 
+-- Add price support for existing catalogue installations. Existing products start at zero until edited.
+alter table public.products add column if not exists price numeric(10,2) not null default 0;
+
 -- Product codes must be unique. Resolve any existing duplicates before running
 -- this index statement if PostgreSQL reports a duplicate-key error.
 create unique index if not exists products_product_code_unique
