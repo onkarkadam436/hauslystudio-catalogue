@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LogIn, LogOut, Plus, Pencil, Trash2, Upload, X, Save, Image as ImageIcon } from 'lucide-react';
-import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { supabase, isSupabaseConfigured, adminUserId, isAdminUser } from '../lib/supabase';
 
 const emptyForm = { product_code: '', name: '', size: 'A4', availability: 'Available', image_url: '' };
 
@@ -35,7 +35,15 @@ export default function Admin() {
     return () => { mounted = false; listener.subscription.unsubscribe(); };
   }, []);
 
-  useEffect(() => { if (session) loadProducts(); }, [session]);
+  useEffect(() => { if (session && isAdminUser(session.user)) loadProducts(); }, [session]);
+
+  useEffect(() => {
+    if (session && !isAdminUser(session.user)) {
+      setError('This Supabase account is not authorised to manage the Hausly catalogue.');
+      setSession(null);
+      supabase.auth.signOut();
+    }
+  }, [session]);
 
   async function loadProducts() {
     setError('');
@@ -50,7 +58,10 @@ export default function Admin() {
     setError('');
     const { data, error: loginError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
     if (loginError) setError(loginError.message);
-    else setSession(data.session);
+    else if (!isAdminUser(data.user)) {
+      await supabase.auth.signOut();
+      setError('This Supabase account is not authorised to manage the Hausly catalogue.');
+    } else setSession(data.session);
     setBusy(false);
   }
 
@@ -132,6 +143,7 @@ export default function Admin() {
   }
 
   if (!isSupabaseConfigured) return <main className="admin-shell"><div className="admin-panel"><h1>Admin setup required</h1><p>Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to Cloudflare environment variables, then redeploy.</p></div></main>;
+  if (!adminUserId) return <main className="admin-shell"><div className="login-panel"><h1>Admin setup required</h1><p>Set VITE_SUPABASE_ADMIN_USER_ID to the UUID of your authorised Supabase Auth admin user in Cloudflare, then redeploy.</p></div></main>;
   if (!authReady) return <main className="admin-shell"><div className="login-panel"><p>Checking admin session…</p></div></main>;
 
   if (!session) return <main className="admin-shell">
