@@ -82,6 +82,8 @@ export default function Admin() {
     setBusy(false);
   }
 
+  function updateFormField(field, value) { setForm(current => ({ ...current, [field]: value })); }
+
   function openNew() { setEditing(null); setForm(emptyForm); setSelectedImage(null); setError(''); setMessage(''); setShowForm(true); }
   function openEdit(product) {
     setEditing(product.id);
@@ -148,14 +150,22 @@ export default function Admin() {
       product_code: form.product_code.trim(),
       name: form.name.trim(),
       size: form.size.trim(),
-      price: Number(form.price),
+      // Keep the price as an explicit numeric value for both INSERT and UPDATE.
+      // Existing rows may have NULL prices from before the price field was added.
+      price: Number(String(form.price).trim()),
       availability: form.availability.trim(),
       image_url: imageUrl
     };
+    if (!Number.isFinite(payload.price) || payload.price < 0) {
+      setError('Enter a valid price greater than or equal to ₹0.');
+      setBusy(false);
+      return;
+    }
     const result = editing
-      ? await supabase.from('products').update(payload).eq('id', editing)
-      : await supabase.from('products').insert(payload);
+      ? await supabase.from('products').update({ ...payload, price: payload.price }).eq('id', editing).select('id, price').maybeSingle()
+      : await supabase.from('products').insert({ ...payload, price: payload.price }).select('id, price').single();
     if (result.error) setError(result.error.code === '23505' ? 'This product number already exists. Please use a unique code.' : result.error.message);
+    else if (!result.data) setError('The frame was not updated. Please check the admin permissions and try again.');
     else {
       setSelectedImage(null);
       setMessage(editing ? 'Frame updated successfully.' : 'Frame added successfully.');
@@ -200,11 +210,11 @@ export default function Admin() {
     {showForm && <form className="product-form" onSubmit={saveProduct}>
       <div className="form-title"><h2>{editing ? 'Edit frame' : 'Add new frame'}</h2><button type="button" className="icon-button" aria-label="Close form" onClick={()=>setShowForm(false)}><X/></button></div>
       <div className="form-grid">
-        <label>Unique product number<input required maxLength={60} value={form.product_code} onChange={event=>setForm({...form,product_code:event.target.value})} placeholder="e.g. HS-001"/></label>
-        <label>Frame name<input required maxLength={160} value={form.name} onChange={event=>setForm({...form,name:event.target.value})} placeholder="e.g. Porsche 911 GT3"/></label>
-        <label>Size<input required maxLength={80} value={form.size} onChange={event=>setForm({...form,size:event.target.value})} placeholder="e.g. A4 / 8 × 12 inch"/></label>
-        <label>Price (INR)<input type="number" required min="0" step="0.01" value={form.price} onChange={event=>setForm({...form,price:event.target.value})} placeholder="e.g. 799"/></label>
-        <label>Availability<select value={form.availability} onChange={event=>setForm({...form,availability:event.target.value})}><option>Available</option><option>Out of stock</option><option>Made to order</option><option>Coming soon</option></select></label>
+        <label>Unique product number<input required maxLength={60} value={form.product_code} onChange={event=>updateFormField('product_code',event.target.value)} placeholder="e.g. HS-001"/></label>
+        <label>Frame name<input required maxLength={160} value={form.name} onChange={event=>updateFormField('name',event.target.value)} placeholder="e.g. Porsche 911 GT3"/></label>
+        <label>Size<input required maxLength={80} value={form.size} onChange={event=>updateFormField('size',event.target.value)} placeholder="e.g. A4 / 8 × 12 inch"/></label>
+        <label>Price (INR)<input type="number" required min="0" step="0.01" value={form.price} onChange={event=>updateFormField('price',event.target.value)} placeholder="e.g. 799"/></label>
+        <label>Availability<select value={form.availability} onChange={event=>updateFormField('availability',event.target.value)}><option>Available</option><option>Out of stock</option><option>Made to order</option><option>Coming soon</option></select></label>
       </div>
       <label className="upload-label"><span><Upload size={18}/> Upload frame image</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>{ const file=event.target.files?.[0] || null; setSelectedImage(file); if(file) uploadImage(file); }}/><small>JPG, PNG or WebP · maximum 8 MB</small></label>
       {form.image_url && <div className="image-preview"><img src={form.image_url} alt="Frame preview"/><button type="button" className="text-button" onClick={()=>{setForm({...form,image_url:''});setSelectedImage(null);}}>Remove image</button></div>}
