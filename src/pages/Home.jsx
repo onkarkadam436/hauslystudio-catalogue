@@ -36,7 +36,10 @@ export default function Home() {
       setLoading(false);
     }
     load();
-    return () => { active = false; };
+    const channel = supabase.channel('public-products-catalogue')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'products' }, () => load())
+      .subscribe();
+    return () => { active = false; supabase.removeChannel(channel); };
   }, []);
 
   const orderedProducts = useMemo(
