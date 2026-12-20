@@ -19,6 +19,23 @@ order by schemaname, tablename, policyname;
 -- Product table: public read; writes only by the configured admin UID.
 alter table public.products enable row level security;
 
+-- Enable live catalogue updates for already-open public pages, if the standard
+-- Supabase Realtime publication exists and does not already include this table.
+do $
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (
+       select 1
+       from pg_publication_tables
+       where pubname = 'supabase_realtime'
+         and schemaname = 'public'
+         and tablename = 'products'
+     ) then
+    execute 'alter publication supabase_realtime add table public.products';
+  end if;
+end
+$;
+
 do $$
 declare
   existing_policy record;
