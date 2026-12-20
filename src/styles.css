@@ -110,3 +110,12 @@
  .showcase-car-red{animation:none;left:61%;top:50%;transform:translate(-50%,-50%)}
  .showcase-car-silver{animation:none}
 }
+
+
+/* Use the supplied realistic landscape product photograph in the homepage hero */
+.hero{padding-top:34px;padding-bottom:22px}
+.hero-main{grid-template-columns:minmax(0,.88fr) minmax(420px,1.12fr);gap:clamp(30px,4vw,64px)}
+.hero-showcase{display:block;min-height:0;padding:0;margin:0;align-self:center}
+.hero-showcase-image{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center;border:10px solid #171816;outline:1px solid #74664e;box-shadow:0 22px 42px #40362930}
+@media(max-width:900px){.hero-main{grid-template-columns:minmax(0,1fr) minmax(320px,1fr);gap:24px}.hero-showcase-image{border-width:8px}}
+@media(max-width:760px){.hero-main{grid-template-columns:1fr;gap:20px}.hero-showcase{width:100%}.hero-showcase-image{width:100%;aspect-ratio:16/9;border-width:7px}.hero-foot{margin-top:18px}}
