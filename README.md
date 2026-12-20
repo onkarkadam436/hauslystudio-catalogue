@@ -1,83 +1,78 @@
 # Hausly Studio Catalogue
 
-A responsive public frame catalogue with WhatsApp enquiries and a Supabase-authenticated admin panel.
+A responsive React/Vite public frame catalogue with WhatsApp enquiries and a Supabase-authenticated admin panel.
 
-## Features
+## Public catalogue
 - Public catalogue at `/` with product code, name, size, availability and image.
-- WhatsApp enquiry button prefilled with the selected product details (`+91 70381 70065`).
-- Admin login at `/admin` using Supabase Auth.
+- Product ordering: Available first, then Made to order, Coming soon, Out of stock, and other statuses.
+- Search by product number, name, or size.
+- WhatsApp enquiry button prefilled with selected product details (`+91 70381 70065`).
+
+## Admin
+- Admin panel at `/admin`.
+- The requested display username defaults to `Hauslystudio.in`.
+- Sign-in is validated against Supabase Auth, and the signed-in user UUID must match `VITE_SUPABASE_ADMIN_USER_ID`.
 - Admin can add, edit and delete catalogue products and upload frame images.
-- Product data is stored in Supabase; changes appear on the public catalogue after refresh.
+- Product code uniqueness is enforced by a database unique index.
+- Product data is stored in Supabase. Supabase Realtime refreshes already-open public catalogues when products are added, edited or deleted (once the table is enabled in the Realtime publication).
+- Database and Storage Row Level Security (RLS) are the actual security boundary; frontend checks are only an additional UI guard.
 
-## 1. Supabase setup
+## Supabase setup
 
-Your existing `public.products` table should contain these columns:
+The existing `public.products` table should contain these columns:
 
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid | Primary key, default `gen_random_uuid()` |
-| product_code | text | Unique product number; add a UNIQUE constraint |
+| product_code | text | Unique product number |
 | name | text | Required |
 | size | text | Required |
 | availability | text | Required |
 | image_url | text | Nullable |
 | created_at | timestamptz | Default `now()` |
 
-Create a public Storage bucket named **frame-images**. Set the bucket to Public so catalogue visitors can view images. Configure Storage policies so only your authenticated admin can upload, update or delete objects. Public read access is required for the bucket.
+### 1. Create the Supabase Auth admin
+1. Open Supabase Dashboard → Authentication → Users.
+2. Create the admin user with an email address and a newly chosen strong password.
+3. Copy the user's UUID from the Users list.
+4. The public login form shows the username `Hauslystudio.in`; Supabase Auth itself authenticates with the configured email behind that username.
 
-### Row Level Security (RLS)
-Enable RLS on `public.products`. Public visitors need SELECT access. Authenticated admin access must be restricted to your admin identity for INSERT, UPDATE and DELETE. Do not allow all authenticated users to write.
+The password previously pasted into chat should not be reused. Do not put any password into frontend environment variables or GitHub.
 
-The frontend intentionally does not contain an admin password or secret API key. Sign-in uses Supabase Auth. The database and storage RLS policies are the actual authorization boundary; hiding admin controls in the UI is not security.
+### 2. Apply database and Storage policies
+1. Open the repository file `supabase_setup.sql`.
+2. Replace every `REPLACE_WITH_ADMIN_AUTH_USER_UUID` with the Auth user's UUID.
+3. Review the policy query at the top of the script. The script removes all existing write policies on `public.products` before creating single-admin policies. Use it only if this table is dedicated to this catalogue.
+4. Before running, review existing `storage.objects` policies. Remove any older broad policy that would also allow other users to write to the `frame-images` bucket; permissive Supabase policies combine with OR.
+5. Run the edited SQL in Supabase → SQL Editor.
 
-If you previously created policies that check a specific admin email, verify the email exactly matches the Supabase Auth user you will sign in with. Review existing policies before adding duplicates.
+The script enables public product reads, restricts product writes to the configured admin UUID, enables Supabase Realtime for live product changes when the standard publication exists, creates the public `frame-images` bucket, and grants public image reads with admin-only image writes.
 
-## 2. Configure environment variables
+### 3. Cloudflare environment variables
+Set these for Production in Workers & Pages → your project → Settings → Variables and Secrets:
 
-Copy `.env.example` to `.env` for local development and fill in:
+| Variable | Value |
+|---|---|
+| `VITE_SUPABASE_URL` | Supabase Project URL, e.g. `https://YOUR_PROJECT.supabase.co` (do not add `/rest/v1/`) |
+| `VITE_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key |
+| `VITE_SUPABASE_ADMIN_EMAIL` | Email address of the Supabase Auth admin user |
+| `VITE_SUPABASE_ADMIN_USER_ID` | UUID of the same Supabase Auth admin user |
+| `VITE_ADMIN_USERNAME` | `Hauslystudio.in` (optional; this is the default) |
 
-- `VITE_SUPABASE_URL`: Project URL from Supabase Project Settings → API Keys.
-- `VITE_SUPABASE_PUBLISHABLE_KEY`: Publishable key from the same page.
+The frontend reads `VITE_SUPABASE_PUBLISHABLE_KEY`, not `VITE_SUPABASE_ANON_KEY`. Never use a Supabase secret/service-role key in a `VITE_` variable or public GitHub repository. The admin UUID and email are visible client-side and are identifiers, not secrets; RLS is what protects write access.
 
-Never put a Supabase secret key or database password in a `VITE_` variable or commit it to GitHub.
+### 4. Deploy
+The project has been configured previously with Cloudflare Workers & Pages. Keep:
+- Build command: `npm run build`
+- Build output directory: `dist`
+- Root directory: `/`
 
-## 3. Run locally
+Commit/push or merge the feature changes into the production branch watched by Cloudflare to trigger a deployment. Confirm the new environment variables are set for Production and redeploy. The `public/_redirects` file provides an SPA fallback for routes such as `/admin`.
 
+## Local development
 ```bash
 npm install
 npm run dev
-```
-
-Open the local URL shown by Vite. Build check:
-
-```bash
 npm run build
 ```
-
-## 4. Push to GitHub
-
-Create a public GitHub repository named `hauslystudio-catalogue`. Extract this project ZIP and upload/push the files in its root. Do not upload `.env`.
-
-## 5. Deploy on Cloudflare Pages
-
-1. In Cloudflare Dashboard, open Workers & Pages → Create → Pages → Connect to Git.
-2. Select the `hauslystudio-catalogue` GitHub repository.
-3. Framework preset: **Vite**.
-4. Build command: `npm run build`.
-5. Build output directory: `dist`.
-6. Add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` under Settings → Environment variables for Production (and Preview if needed).
-7. Deploy.
-8. Set the project name to `hauslystudio` if available, which gives `hauslystudio.pages.dev`.
-
-### SPA routing
-The included `public/_redirects` file rewrites app routes to `index.html`, so `/admin` works on Cloudflare Pages.
-
-## 6. Create the admin login
-
-In Supabase Dashboard → Authentication → Users, create or invite your admin email and set a strong password. Sign in at `/admin` using that email and password. Do not reuse a password previously shared in chat.
-
-## Troubleshooting
-- **No products appear:** check that the `products` table has rows and public SELECT RLS policy is enabled.
-- **Login succeeds but save fails:** inspect RLS policies for the signed-in admin and the `products` table.
-- **Image upload fails:** check that `frame-images` exists, is public for reads, and has admin-only INSERT policy.
-- **Refresh on `/admin` gives 404:** verify `public/_redirects` was included in the deployed build.
+Do not commit a real `.env` file.
