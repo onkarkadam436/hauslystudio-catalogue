@@ -67,31 +67,20 @@ export default function Home() {
 
   return <>
     <section className="hero">
-      <div className="hero-main">
+      <div className="hero-main hero-main-photo">
         <div className="hero-copy">
           <div className="hero-kicker"><span/> THE HAUSLY COLLECTION</div>
           <h1>Your favourite cars,<br/><em>framed in style.</em></h1>
           <p>Automotive display frames, crafted to bring the cars you love into your space. Discover your next favourite piece from Hausly Studio.</p>
           <a className="hero-cta" href="#collection">EXPLORE THE COLLECTION <span>↗</span></a>
         </div>
-        <div className="hero-showcase" aria-label="A red supercar drives into a miniature pit-lane display frame and parks in the centre">
-          <div className="showcase-glow"/>
-          <div className="showcase-frame">
-            <div className="showcase-road">
-              <div className="road-line road-line-left"/>
-              <div className="road-line road-line-right"/>
-              <div className="road-chevron">⌄<br/>⌄<br/>⌄</div>
-              <div className="showcase-car showcase-car-silver">
-                <svg viewBox="0 0 72 132" role="img" aria-label="Silver sports car"><path d="M20 8 Q36 -1 52 8 L62 29 L67 91 L55 122 Q36 132 17 122 L5 91 L10 29Z" fill="#aeb5b8" stroke="#343b3e" strokeWidth="3"/><path d="M20 25 Q36 17 52 25 L56 52 L16 52Z" fill="#26343b"/><path d="M15 60 L57 60 L53 94 Q36 105 19 94Z" fill="#4b5c62"/><path d="M8 35 L16 34 M56 34 L64 35 M7 91 L16 94 M56 94 L65 91" stroke="#f1e5c9" strokeWidth="4" strokeLinecap="round"/></svg>
-              </div>
-              <div className="showcase-car showcase-car-red">
-                <svg viewBox="0 0 72 132" role="img" aria-label="Red supercar"><path d="M20 8 Q36 -1 52 8 L62 29 L67 91 L55 122 Q36 132 17 122 L5 91 L10 29Z" fill="#d52f22" stroke="#641a16" strokeWidth="3"/><path d="M20 25 Q36 17 52 25 L56 52 L16 52Z" fill="#17252c"/><path d="M15 60 L57 60 L53 94 Q36 105 19 94Z" fill="#27343a"/><path d="M8 35 L16 34 M56 34 L64 35 M7 91 L16 94 M56 94 L65 91" stroke="#ffe5ad" strokeWidth="4" strokeLinecap="round"/><path d="M24 12 L48 12" stroke="#f8a18a" strokeWidth="3"/></svg>
-              </div>
-              <span className="showcase-label">PIT LANE</span>
-            </div>
+        <a className="hero-photo-link" href="#collection" aria-label="Explore Hausly Studio's automotive display frame collection">
+          <div className="hero-photo-wrap">
+            <img className="hero-photo" src="/hausly-hero.png" alt="Hausly Studio automotive display frame featuring a miniature supercar" fetchPriority="high"/>
+            <span className="hero-photo-tag">AUTOMOTIVE DISPLAY ART</span>
           </div>
           <span className="showcase-caption">A LITTLE MOTION. A LOT OF AUTOMOTIVE SOUL.</span>
-        </div>
+        </a>
       </div>
       <div className="hero-foot"><span><ImageIcon size={16}/> Automotive art for your space</span><span>DESIGNED BY HAUSLY STUDIO</span></div>
     </section>
