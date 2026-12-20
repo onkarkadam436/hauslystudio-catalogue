@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { LogIn, LogOut, Plus, Pencil, Trash2, Upload, X, Save, Image as ImageIcon } from 'lucide-react';
 import { supabase, isSupabaseConfigured, adminUserId, adminEmail, adminUsername, isAdminUser } from '../lib/supabase';
 
-const emptyForm = { product_code: '', name: '', size: 'A4', availability: 'Available', image_url: '' };
+const emptyForm = { product_code: '', name: '', size: 'A4', price: '', availability: 'Available', image_url: '' };
 
 export default function Admin() {
   const navigate = useNavigate();
@@ -90,12 +90,34 @@ export default function Admin() {
       product_code: product.product_code || '',
       name: product.name || '',
       size: product.size || '',
+      price: product.price ?? '',
       availability: product.availability || 'Available',
       image_url: product.image_url || ''
     });
     setError('');
     setMessage('');
     setShowForm(true);
+  }
+
+  async function resizeFrameImage(file) {
+    const objectUrl = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = objectUrl;
+      await new Promise((resolve, reject) => { image.onload = resolve; image.onerror = reject; });
+      const width = 1169, height = 1557;
+      const canvas = document.createElement('canvas');
+      canvas.width = width; canvas.height = height;
+      const context = canvas.getContext('2d');
+      const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
+      const sourceWidth = width / scale, sourceHeight = height / scale;
+      const sourceX = (image.naturalWidth - sourceWidth) / 2;
+      const sourceY = (image.naturalHeight - sourceHeight) / 2;
+      context.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, width, height);
+      const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.92));
+      if (!blob) throw new Error('Could not process this image.');
+      return new File([blob], 'hausly-frame-1169x1557.jpg', { type: 'image/jpeg' });
+    } finally { URL.revokeObjectURL(objectUrl); }
   }
 
   async function uploadImage(file) {
@@ -105,9 +127,9 @@ export default function Admin() {
     setBusy(true);
     setError('');
     try {
-      const extension = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-      const path = crypto.randomUUID() + '.' + extension;
-      const { error: uploadError } = await supabase.storage.from('frame-images').upload(path, file, { upsert: false, contentType: file.type || 'application/octet-stream' });
+      const processedFile = await resizeFrameImage(file);
+      const path = crypto.randomUUID() + '.jpg';
+      const { error: uploadError } = await supabase.storage.from('frame-images').upload(path, processedFile, { upsert: false, contentType: 'image/jpeg' });
       if (uploadError) { setError('Image upload failed: ' + uploadError.message); return null; }
       const { data } = supabase.storage.from('frame-images').getPublicUrl(path);
       setForm(current => ({ ...current, image_url: data.publicUrl }));
@@ -131,6 +153,7 @@ export default function Admin() {
       product_code: form.product_code.trim(),
       name: form.name.trim(),
       size: form.size.trim(),
+      price: Number(form.price),
       availability: form.availability.trim(),
       image_url: imageUrl
     };
@@ -185,16 +208,17 @@ export default function Admin() {
         <label>Unique product number<input required maxLength={60} value={form.product_code} onChange={event=>setForm({...form,product_code:event.target.value})} placeholder="e.g. HS-001"/></label>
         <label>Frame name<input required maxLength={160} value={form.name} onChange={event=>setForm({...form,name:event.target.value})} placeholder="e.g. Porsche 911 GT3"/></label>
         <label>Size<input required maxLength={80} value={form.size} onChange={event=>setForm({...form,size:event.target.value})} placeholder="e.g. A4 / 8 × 12 inch"/></label>
+        <label>Price (₹)<input required type="number" min="0" step="0.01" value={form.price} onChange={event=>setForm({...form,price:event.target.value})} placeholder="e.g. 799"/></label>
         <label>Availability<select value={form.availability} onChange={event=>setForm({...form,availability:event.target.value})}><option>Available</option><option>Out of stock</option><option>Made to order</option><option>Coming soon</option></select></label>
       </div>
-      <label className="upload-label"><span><Upload size={18}/> Upload frame image</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>{ const file=event.target.files?.[0] || null; setSelectedImage(file); if(file) uploadImage(file); }}/><small>JPG, PNG or WebP · maximum 8 MB</small></label>
+      <label className="upload-label"><span><Upload size={18}/> Upload frame image</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>{ const file=event.target.files?.[0] || null; setSelectedImage(file); if(file) uploadImage(file); }}/><small>JPG, PNG or WebP · maximum 8 MB · saved as 1169 × 1557 px</small></label>
       {form.image_url && <div className="image-preview"><img src={form.image_url} alt="Frame preview"/><button type="button" className="text-button" onClick={()=>{setForm({...form,image_url:''});setSelectedImage(null);}}>Remove image</button></div>}
       <div className="form-actions"><button type="button" className="outline-button" onClick={()=>setShowForm(false)}>Cancel</button><button className="primary-button" disabled={busy}><Save size={16}/>{busy ? 'Saving…' : 'Save frame'}</button></div>
     </form>}
     <div className="admin-list">
       {products.map(product=><div className="admin-row" key={product.id}>
         <div className="admin-thumb">{product.image_url ? <img src={product.image_url} alt=""/> : <ImageIcon/>}</div>
-        <div className="admin-product"><strong>{product.name}</strong><span>{product.product_code} · {product.size} · {product.availability}</span></div>
+        <div className="admin-product"><strong>{product.name}</strong><span>{product.product_code} · {product.size} · ₹{Number(product.price || 0).toLocaleString('en-IN')} · {product.availability}</span></div>
         <button className="icon-button" aria-label={`Edit ${product.name}`} onClick={()=>openEdit(product)}><Pencil size={17}/></button>
         <button className="icon-button danger-icon" aria-label={`Delete ${product.name}`} onClick={()=>deleteProduct(product)} disabled={busy}><Trash2 size={17}/></button>
       </div>)}

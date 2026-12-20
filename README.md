@@ -3,7 +3,7 @@
 A responsive React/Vite public frame catalogue with WhatsApp enquiries and a Supabase-authenticated admin panel.
 
 ## Public catalogue
-- Public catalogue at `/` with product code, name, size, availability and image.
+- Public catalogue at `/` with product code, name, size, price, availability and image.
 - Product ordering: Available first, then Made to order, Coming soon, Out of stock, and other statuses.
 - Search by product number, name, or size.
 - WhatsApp enquiry button prefilled with selected product details (`+91 70381 70065`).
@@ -12,7 +12,7 @@ A responsive React/Vite public frame catalogue with WhatsApp enquiries and a Sup
 - Admin panel at `/admin`.
 - The requested display username defaults to `Hauslystudio.in`.
 - Sign-in is validated against Supabase Auth, and the signed-in user UUID must match `VITE_SUPABASE_ADMIN_USER_ID`.
-- Admin can add, edit and delete catalogue products and upload frame images.
+- Admin can add, edit and delete catalogue products, set a price, and upload frame images. Uploaded images are center-cropped and resized to exactly 1169 × 1557 pixels before storage.
 - Product code uniqueness is enforced by a database unique index.
 - Product data is stored in Supabase. Supabase Realtime refreshes already-open public catalogues when products are added, edited or deleted (once the table is enabled in the Realtime publication).
 - Database and Storage Row Level Security (RLS) are the actual security boundary; frontend checks are only an additional UI guard.
@@ -28,6 +28,7 @@ The existing `public.products` table should contain these columns:
 | name | text | Required |
 | size | text | Required |
 | availability | text | Required |
+| price | numeric(10,2) | Required; defaults to 0 for existing products |
 | image_url | text | Nullable |
 | created_at | timestamptz | Default `now()` |
 
