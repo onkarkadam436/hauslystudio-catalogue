@@ -21,18 +21,16 @@ export default function Admin() {
 
   useEffect(() => {
     if (!supabase) { setAuthReady(true); return; }
-    let mounted = true;
-    supabase.auth.getSession().then(({ data, error: sessionError }) => {
-      if (!mounted) return;
-      if (sessionError) setError(sessionError.message);
-      setSession(data?.session || null);
+
+    // Let Supabase's auth listener be the single source of truth for session
+    // state. Calling getSession() in parallel can resolve after SIGNED_IN and
+    // overwrite the newly authenticated session with an older null session.
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
+      setSession(nextSession);
       setAuthReady(true);
     });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
-      setSession(next);
-      setAuthReady(true);
-    });
-    return () => { mounted = false; listener.subscription.unsubscribe(); };
+
+    return () => listener.subscription.unsubscribe();
   }, []);
 
   useEffect(() => { if (session && isAdminUser(session.user)) loadProducts(); }, [session]);
