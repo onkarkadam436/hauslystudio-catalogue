@@ -68,9 +68,9 @@ export default function Home() {
   return <>
     <section className="hero">
       <div className="hero-kicker"><span/> THE HAUSLY COLLECTION</div>
-      <h1>Frames that make<br/><em>your space yours.</em></h1>
-      <p>Discover our curated collection of aesthetic frames. Find your favourite and enquire directly with us.</p>
-      <div className="hero-foot"><span><ImageIcon size={16}/> Made to complement your space</span><span>EST. HAUSLY STUDIO</span></div>
+      <h1>Your favourite cars,<br/><em>framed in style.</em></h1>
+      <p>Discover aesthetic automotive display frames made to bring your favourite cars into your space. Explore the collection and enquire directly with Hausly Studio.</p>
+      <div className="hero-foot"><span><ImageIcon size={16}/> Automotive art for your space</span><span>DESIGNED BY HAUSLY STUDIO</span></div>
     </section>
     <main className="catalogue">
       <div className="section-heading">
