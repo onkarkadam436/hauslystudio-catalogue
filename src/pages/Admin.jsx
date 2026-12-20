@@ -120,6 +120,7 @@ export default function Admin() {
 
   async function saveProduct(event) {
     event.preventDefault();
+    if (!form.image_url.trim()) { setError('Please upload an image for this frame.'); return; }
     setBusy(true);
     setError('');
     setMessage('');
