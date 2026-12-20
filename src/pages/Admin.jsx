@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { LogIn, LogOut, Plus, Pencil, Trash2, Upload, X, Save, Image as ImageIcon } from 'lucide-react';
-import { supabase, isSupabaseConfigured, adminUserId, isAdminUser } from '../lib/supabase';
+import { supabase, isSupabaseConfigured, adminUserId, adminEmail, adminUsername, isAdminUser } from '../lib/supabase';
 
 const emptyForm = { product_code: '', name: '', size: 'A4', availability: 'Available', image_url: '' };
 
@@ -9,7 +9,7 @@ export default function Admin() {
   const navigate = useNavigate();
   const [session, setSession] = useState(null);
   const [authReady, setAuthReady] = useState(false);
-  const [email, setEmail] = useState('');
+  const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [products, setProducts] = useState([]);
   const [form, setForm] = useState(emptyForm);
@@ -56,7 +56,17 @@ export default function Admin() {
     event.preventDefault();
     setBusy(true);
     setError('');
-    const { data, error: loginError } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    if (username.trim().toLowerCase() !== adminUsername.toLowerCase()) {
+      setError('Incorrect admin username.');
+      setBusy(false);
+      return;
+    }
+    if (!adminEmail) {
+      setError('Admin email is not configured. Set VITE_SUPABASE_ADMIN_EMAIL in Cloudflare.');
+      setBusy(false);
+      return;
+    }
+    const { data, error: loginError } = await supabase.auth.signInWithPassword({ email: adminEmail, password });
     if (loginError) setError(loginError.message);
     else if (!isAdminUser(data.user)) {
       await supabase.auth.signOut();
@@ -143,7 +153,7 @@ export default function Admin() {
   }
 
   if (!isSupabaseConfigured) return <main className="admin-shell"><div className="admin-panel"><h1>Admin setup required</h1><p>Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to Cloudflare environment variables, then redeploy.</p></div></main>;
-  if (!adminUserId) return <main className="admin-shell"><div className="login-panel"><h1>Admin setup required</h1><p>Set VITE_SUPABASE_ADMIN_USER_ID to the UUID of your authorised Supabase Auth admin user in Cloudflare, then redeploy.</p></div></main>;
+  if (!adminUserId || !adminEmail) return <main className="admin-shell"><div className="login-panel"><h1>Admin setup required</h1><p>Set VITE_SUPABASE_ADMIN_EMAIL and VITE_SUPABASE_ADMIN_USER_ID for your authorised Supabase Auth user in Cloudflare, then redeploy.</p></div></main>;
   if (!authReady) return <main className="admin-shell"><div className="login-panel"><p>Checking admin session…</p></div></main>;
 
   if (!session) return <main className="admin-shell">
@@ -152,7 +162,7 @@ export default function Admin() {
       <h1>Admin Login</h1>
       <p>Sign in with your authorised Hausly Studio admin account.</p>
       {error && <div className="form-error" role="alert">{error}</div>}
-      <label>Email address<input type="email" autoComplete="username" required value={email} onChange={event=>setEmail(event.target.value)}/></label>
+      <label>Admin username<input type="text" autoComplete="username" required value={username} onChange={event=>setUsername(event.target.value)} placeholder={adminUsername}/></label>
       <label>Password<input type="password" autoComplete="current-password" required value={password} onChange={event=>setPassword(event.target.value)}/></label>
       <button className="primary-button" disabled={busy}><LogIn size={17}/>{busy ? 'Signing in…' : 'Sign in'}</button>
       <button type="button" className="text-button" onClick={()=>navigate('/')}>Back to public catalogue</button>
