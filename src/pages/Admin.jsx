@@ -13,6 +13,7 @@ export default function Admin() {
   const [password, setPassword] = useState('');
   const [products, setProducts] = useState([]);
   const [form, setForm] = useState(emptyForm);
+  const [selectedImage, setSelectedImage] = useState(null);
   const [editing, setEditing] = useState(null);
   const [showForm, setShowForm] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -81,9 +82,10 @@ export default function Admin() {
     setBusy(false);
   }
 
-  function openNew() { setEditing(null); setForm(emptyForm); setError(''); setMessage(''); setShowForm(true); }
+  function openNew() { setEditing(null); setForm(emptyForm); setSelectedImage(null); setError(''); setMessage(''); setShowForm(true); }
   function openEdit(product) {
     setEditing(product.id);
+    setSelectedImage(null);
     setForm({
       product_code: product.product_code || '',
       name: product.name || '',
@@ -97,28 +99,31 @@ export default function Admin() {
   }
 
   async function uploadImage(file) {
-    if (!file) return;
-    if (!file.type.startsWith('image/')) { setError('Please select a valid image file.'); return; }
-    if (file.size > 8 * 1024 * 1024) { setError('Image must be 8 MB or smaller.'); return; }
+    if (!file) return null;
+    if (!file.type.startsWith('image/')) { setError('Please select a valid JPG, PNG or WebP image.'); return null; }
+    if (file.size > 8 * 1024 * 1024) { setError('Image must be 8 MB or smaller.'); return null; }
     setBusy(true);
     setError('');
-    const extension = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
-    const path = `${crypto.randomUUID()}.${extension}`;
-    const { error: uploadError } = await supabase.storage.from('frame-images').upload(path, file, {
-      upsert: false,
-      contentType: file.type
-    });
-    if (uploadError) setError(`Image upload failed: ${uploadError.message}`);
-    else {
+    try {
+      const extension = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const path = crypto.randomUUID() + '.' + extension;
+      const { error: uploadError } = await supabase.storage.from('frame-images').upload(path, file, { upsert: false, contentType: file.type || 'application/octet-stream' });
+      if (uploadError) { setError('Image upload failed: ' + uploadError.message); return null; }
       const { data } = supabase.storage.from('frame-images').getPublicUrl(path);
       setForm(current => ({ ...current, image_url: data.publicUrl }));
-    }
-    setBusy(false);
+      setSelectedImage(null);
+      return data.publicUrl;
+    } catch (uploadException) {
+      setError('Image upload failed: ' + (uploadException.message || 'Please try again.'));
+      return null;
+    } finally { setBusy(false); }
   }
 
   async function saveProduct(event) {
     event.preventDefault();
-    if (!form.image_url.trim()) { setError('Please upload an image for this frame.'); return; }
+    let imageUrl = form.image_url.trim();
+    if (!imageUrl && selectedImage) imageUrl = await uploadImage(selectedImage);
+    if (!imageUrl) { setError('Please choose an image and wait for the upload to finish before saving.'); return; }
     setBusy(true);
     setError('');
     setMessage('');
@@ -127,13 +132,14 @@ export default function Admin() {
       name: form.name.trim(),
       size: form.size.trim(),
       availability: form.availability.trim(),
-      image_url: form.image_url.trim() || null
+      image_url: imageUrl
     };
     const result = editing
       ? await supabase.from('products').update(payload).eq('id', editing)
       : await supabase.from('products').insert(payload);
     if (result.error) setError(result.error.code === '23505' ? 'This product number already exists. Please use a unique code.' : result.error.message);
     else {
+      setSelectedImage(null);
       setMessage(editing ? 'Frame updated successfully.' : 'Frame added successfully.');
       setShowForm(false);
       await loadProducts();
@@ -181,8 +187,8 @@ export default function Admin() {
         <label>Size<input required maxLength={80} value={form.size} onChange={event=>setForm({...form,size:event.target.value})} placeholder="e.g. A4 / 8 × 12 inch"/></label>
         <label>Availability<select value={form.availability} onChange={event=>setForm({...form,availability:event.target.value})}><option>Available</option><option>Out of stock</option><option>Made to order</option><option>Coming soon</option></select></label>
       </div>
-      <label className="upload-label"><span><Upload size={18}/> Upload frame image</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>uploadImage(event.target.files?.[0])}/><small>JPG, PNG or WebP · maximum 8 MB</small></label>
-      {form.image_url && <div className="image-preview"><img src={form.image_url} alt="Frame preview"/><button type="button" className="text-button" onClick={()=>setForm({...form,image_url:''})}>Remove image</button></div>}
+      <label className="upload-label"><span><Upload size={18}/> Upload frame image</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>{ const file=event.target.files?.[0] || null; setSelectedImage(file); if(file) uploadImage(file); }}/><small>JPG, PNG or WebP · maximum 8 MB</small></label>
+      {form.image_url && <div className="image-preview"><img src={form.image_url} alt="Frame preview"/><button type="button" className="text-button" onClick={()=>{setForm({...form,image_url:''});setSelectedImage(null);}}>Remove image</button></div>}
       <div className="form-actions"><button type="button" className="outline-button" onClick={()=>setShowForm(false)}>Cancel</button><button className="primary-button" disabled={busy}><Save size={16}/>{busy ? 'Saving…' : 'Save frame'}</button></div>
     </form>}
     <div className="admin-list">
