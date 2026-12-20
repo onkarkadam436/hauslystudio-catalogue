@@ -28,7 +28,7 @@ export default function Home() {
       }
       const { data, error: queryError } = await supabase
         .from('products')
-        .select('id, product_code, name, size, availability, image_url, created_at')
+        .select('id, product_code, name, size, availability, image_url, price, created_at')
         .order('created_at', { ascending: false });
       if (!active) return;
       if (queryError) setError(queryError.message);
