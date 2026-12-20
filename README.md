@@ -14,7 +14,7 @@ A responsive React/Vite public frame catalogue with WhatsApp enquiries and a Sup
 - Sign-in is validated against Supabase Auth, and the signed-in user UUID must match `VITE_SUPABASE_ADMIN_USER_ID`.
 - Admin can add, edit and delete catalogue products and upload frame images.
 - Product code uniqueness is enforced by a database unique index.
-- Product data is stored in Supabase. Changes appear publicly on the next page load or refresh.
+- Product data is stored in Supabase. Supabase Realtime refreshes already-open public catalogues when products are added, edited or deleted (once the table is enabled in the Realtime publication).
 - Database and Storage Row Level Security (RLS) are the actual security boundary; frontend checks are only an additional UI guard.
 
 ## Supabase setup
@@ -46,7 +46,7 @@ The password previously pasted into chat should not be reused. Do not put any pa
 4. Before running, review existing `storage.objects` policies. Remove any older broad policy that would also allow other users to write to the `frame-images` bucket; permissive Supabase policies combine with OR.
 5. Run the edited SQL in Supabase → SQL Editor.
 
-The script enables public product reads, restricts product writes to the configured admin UUID, creates the public `frame-images` bucket, and grants public image reads with admin-only image writes.
+The script enables public product reads, restricts product writes to the configured admin UUID, enables Supabase Realtime for live product changes when the standard publication exists, creates the public `frame-images` bucket, and grants public image reads with admin-only image writes.
 
 ### 3. Cloudflare environment variables
 Set these for Production in Workers & Pages → your project → Settings → Variables and Secrets:
