@@ -301,3 +301,47 @@ body{background:var(--hausly-paper);color:var(--hausly-ink)}
   .offer-ribbon-track{animation:none;transform:none}
   .offer-ribbon-group[aria-hidden="true"]{display:none}
 }
+
+
+/* Sales features: category filters, product quick-view, custom requests and reviews */
+.merch-section{margin:0 0 48px}.merch-heading,.reviews-heading{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:18px}
+.merch-heading .eyebrow{display:flex;align-items:center;gap:7px}.merch-heading h2,.reviews-heading h2,.custom-order-section h2{font:500 clamp(25px,2.6vw,34px) 'Playfair Display';margin:8px 0 0;letter-spacing:-.5px}
+.merch-heading>span{font-size:9px;letter-spacing:1.5px;color:#9a907f}.featured-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+.recent-section{padding:25px 0 30px;border-top:1px solid #e8e2d8;border-bottom:1px solid #e8e2d8}.recent-strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.recent-item{display:flex;align-items:center;gap:10px;min-width:0;text-decoration:none;color:#302e29;background:#fff;border:1px solid #eee9e1;padding:8px;transition:border-color .2s,transform .2s}
+.recent-item:hover{border-color:#b9a58a;transform:translateY(-2px)}.recent-item img{width:54px;height:54px;object-fit:cover;background:#eee}
+.recent-item span{display:flex;flex-direction:column;gap:4px;min-width:0}.recent-item strong{font:500 13px 'Playfair Display';overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.recent-item small{font-size:9px;color:#938a7d;letter-spacing:1px}
+.category-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}.category-tabs button{border:1px solid #ded8ce;background:#fff;color:#71695e;padding:9px 14px;font:11px 'DM Sans';cursor:pointer;transition:all .2s}
+.category-tabs button:hover,.category-tabs button.active{background:#2e4035;border-color:#2e4035;color:#fff}
+.product-image-action{display:block;width:100%;padding:0;border:0;background:transparent;text-align:left;cursor:zoom-in}.product-image-action .product-image-wrap{width:100%}
+.quick-view{position:absolute;left:50%;bottom:14px;transform:translate(-50%,8px);display:flex;align-items:center;gap:6px;padding:8px 11px;background:#22251fe8;color:#fff;font:10px 'DM Sans';opacity:0;transition:opacity .2s,transform .2s;white-space:nowrap}
+.product-card:hover .quick-view,.product-image-action:focus-visible .quick-view{opacity:1;transform:translate(-50%,0)}
+.product-actions{display:flex;align-items:stretch;gap:8px;margin-top:auto}.product-actions .whatsapp-button{flex:1;margin:0}
+.share-product-button{width:42px;flex:0 0 42px;border:1px solid #dcd6cb;background:#fff;color:#4d5a4d;display:grid;place-items:center;cursor:pointer}
+.share-product-button:hover{background:#f0eee8;border-color:#b7a88f}
+.modal-backdrop{position:fixed;inset:0;z-index:100;background:#171713a8;backdrop-filter:blur(5px);display:grid;place-items:center;padding:20px}
+.product-modal,.custom-modal{position:relative;width:min(860px,100%);max-height:min(90vh,760px);overflow:auto;background:#faf9f6;box-shadow:0 24px 70px #0005}
+.product-modal{display:grid;grid-template-columns:1.05fr .95fr}.product-modal-image{background:#ece8df;min-height:360px;display:grid;place-items:center}
+.product-modal-image img{width:100%;height:100%;max-height:600px;object-fit:contain}.product-modal-copy{padding:clamp(24px,4vw,44px);display:flex;flex-direction:column;align-items:flex-start}
+.product-modal-copy h2{font:500 clamp(27px,3vw,38px) 'Playfair Display';line-height:1.2;margin:10px 0}.product-modal-copy>p{font-size:13px;color:#81796d}
+.product-modal-copy .availability{position:static;display:inline-block;margin:6px 0}.product-modal-price{display:flex;flex-direction:column;gap:5px;border-top:1px solid #e7e1d7;border-bottom:1px solid #e7e1d7;width:100%;padding:17px 0;margin:14px 0}
+.product-modal-price small{font-size:9px;letter-spacing:1.5px;color:#938878}.product-modal-price strong{font-size:25px}.product-modal-note{line-height:1.7}
+.product-modal-copy .whatsapp-button{margin-top:auto}.modal-close{position:absolute;right:12px;top:12px;z-index:2;width:36px;height:36px;border:1px solid #ddd5c8;background:#faf9f4;color:#39372f;display:grid;place-items:center;cursor:pointer}
+.modal-share{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;background:transparent;color:#655e53;padding:14px;font:11px 'DM Sans';cursor:pointer}
+.custom-order-section{display:flex;justify-content:space-between;align-items:center;gap:24px;padding:42px max(8%,calc((100% - 1320px)/2));background:#eae6dc;border-top:1px solid #ded7ca;border-bottom:1px solid #ded7ca}
+.custom-order-section p{max-width:540px;color:#746d62;font-size:13px;line-height:1.7;margin:9px 0 0}.custom-order-button{display:inline-flex;align-items:center;justify-content:center;gap:10px;flex:0 0 auto;padding:14px 19px;border:1px solid #2e4035;background:#2e4035;color:#fff;font:600 11px 'DM Sans';letter-spacing:.5px;cursor:pointer;transition:background .2s}
+.custom-order-button:hover{background:#43594a}.custom-modal{width:min(480px,100%);padding:34px}.custom-modal h2{font:500 30px 'Playfair Display';margin:9px 0 22px}
+.custom-modal label{display:flex;flex-direction:column;gap:8px;margin:15px 0;color:#625c52;font-size:12px}.custom-modal input,.custom-modal textarea{width:100%;padding:12px;border:1px solid #ded8ce;background:#fff;font:13px 'DM Sans';resize:vertical}
+.custom-modal .custom-order-button{width:100%;margin-top:12px}.reviews-section{max-width:1500px;margin:0 auto;padding:65px 8% 75px}
+.reviews-heading p{color:#837b70;font-size:12px}.reviews-heading>a{display:inline-flex;align-items:center;gap:8px;color:#405746;text-decoration:none;font-size:11px;font-weight:600;border-bottom:1px solid #b9ad9c;padding:10px 0}
+.review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}.review-card{background:#fff;border:1px solid #eae5dc;padding:22px}
+.review-stars{display:flex;gap:3px;color:#b18c58}.review-card p{font:italic 16px/1.65 'Playfair Display';color:#49443c;min-height:70px}
+.review-card strong,.review-card small{display:block}.review-card strong{font-size:12px}.review-card small{font-size:8px;letter-spacing:1.2px;color:#9a907f;margin-top:5px}
+.review-empty{display:flex;align-items:center;gap:12px;padding:20px;background:#fff;border:1px solid #eae5dc;color:#887d6d}.review-empty p{font-size:12px;flex:1}.review-empty a{color:#405746;font-size:11px;text-decoration:none}
+@media(max-width:1100px){.featured-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.recent-strip{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.merch-heading>span{display:none}.featured-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.recent-strip{grid-template-columns:repeat(2,minmax(0,1fr))}
+.custom-order-section{align-items:flex-start;flex-direction:column;padding:32px 6%}.reviews-section{padding:45px 6% 55px}.reviews-heading{align-items:flex-start;flex-direction:column}
+.review-grid{grid-template-columns:1fr}.product-modal{grid-template-columns:1fr;max-width:520px}.product-modal-image{min-height:0;max-height:42vh}.product-modal-image img{max-height:42vh;object-fit:contain}
+.product-modal-copy{padding:24px}.product-modal-copy h2{font-size:28px}}
+@media(max-width:430px){.recent-strip{grid-template-columns:1fr}.featured-grid{gap:10px}.category-tabs{gap:6px}.category-tabs button{padding:8px 10px;font-size:10px}.review-empty{align-items:flex-start;flex-direction:column}}
+@media(prefers-reduced-motion:reduce){.product-card,.recent-item,.quick-view{transition:none}}
