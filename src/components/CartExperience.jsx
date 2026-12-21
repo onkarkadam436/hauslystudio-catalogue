@@ -1,0 +1,27 @@
+import { useEffect, useMemo, useState } from 'react';
+import { ShoppingBag, X, Trash2, MessageCircle } from 'lucide-react';
+const STORAGE_KEY='hauslystudio-temporary-cart-v1', WHATSAPP_NUMBER='917038170065';
+const available=value=>['available','in stock'].includes(String(value||'').trim().toLowerCase());
+const money=value=>Number(value||0).toLocaleString('en-IN');
+export default function CartExperience(){
+ const [items,setItems]=useState(()=>{try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');return Array.isArray(saved)?saved.filter(item=>item&&item.id&&available(item.availability)):[]}catch{return[]}});
+ const [open,setOpen]=useState(false);
+ useEffect(()=>{localStorage.setItem(STORAGE_KEY,JSON.stringify(items))},[items]);
+ useEffect(()=>{
+  const add=event=>{const product=event.detail;if(!product||!available(product.availability))return;setItems(current=>current.some(item=>item.id===product.id)?current:[...current,product]);setOpen(true)};
+  const sync=event=>{const catalogue=event.detail;if(!Array.isArray(catalogue))return;const current=new Map(catalogue.map(product=>[product.id,product]));setItems(rows=>rows.flatMap(item=>{const latest=current.get(item.id);return latest&&available(latest.availability)?[latest]:[]}))};
+  window.addEventListener('hausly-cart-add',add);window.addEventListener('hausly-catalogue-sync',sync);
+  return()=>{window.removeEventListener('hausly-cart-add',add);window.removeEventListener('hausly-catalogue-sync',sync)};
+ },[]);
+ const total=useMemo(()=>items.reduce((sum,item)=>sum+(Number(item.price)||0),0),[items]);
+ const message=['Hi Hausly Studio! I would like to enquire about these frames:','',...items.map((item,index)=>(index+1)+'. '+item.name+' | Code: '+item.product_code+' | Size: '+item.size+' | '+(Number(item.price)>0?'₹'+money(item.price):'Price on request')),'','Total: '+(total>0?'₹'+money(total):'Price on request'),'Please confirm availability and delivery details.'].join('\n');
+ const whatsappUrl='https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message);
+ return <>
+ <button className="cart-fab" type="button" onClick={()=>setOpen(true)} aria-label={'Open selected frames cart, '+items.length+' items'}><ShoppingBag size={19}/><span>My selection</span><b>{items.length}</b></button>
+ {open&&<div className="cart-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)setOpen(false)}}><aside className="cart-panel" role="dialog" aria-modal="true" aria-label="Your selected frames">
+ <div className="cart-head"><div><span className="eyebrow">HAUSLY STUDIO</span><h2>Your selection <small>({items.length})</small></h2></div><button type="button" className="cart-close" onClick={()=>setOpen(false)} aria-label="Close cart"><X/></button></div>
+ {items.length?<><div className="cart-items">{items.map(item=><article className="cart-item" key={item.id}><div className="cart-item-image">{item.image_url?<img src={item.image_url} alt=""/>:<ShoppingBag size={22}/>}</div><div className="cart-item-copy"><span>{item.product_code}</span><strong>{item.name}</strong><small>{item.size} · Available</small><b>{Number(item.price)>0?'₹'+money(item.price):'Price on request'}</b></div><button type="button" className="cart-remove" onClick={()=>setItems(rows=>rows.filter(row=>row.id!==item.id))} aria-label={'Remove '+item.name}><Trash2 size={16}/></button></article>)}</div>
+ <div className="cart-summary"><div><span>Estimated total</span><strong>{total>0?'₹'+money(total):'Price on request'}</strong></div><small>Final price, stock and delivery will be confirmed by our team on WhatsApp.</small><a href={whatsappUrl} className="cart-whatsapp" target="_blank" rel="noreferrer"><MessageCircle size={18}/> Send WhatsApp enquiry</a><button type="button" className="cart-clear" onClick={()=>setItems([])}>Clear selection</button></div></>:<div className="cart-empty"><ShoppingBag size={34}/><h3>Your selection is empty</h3><p>Add available frames from the collection and they’ll appear here.</p><button type="button" onClick={()=>{setOpen(false);document.getElementById('collection')?.scrollIntoView({behavior:'smooth'})}}>Explore collection</button></div>}
+ </aside></div>}
+ </>;
+}

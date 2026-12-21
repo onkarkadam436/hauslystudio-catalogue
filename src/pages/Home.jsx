@@ -16,7 +16,7 @@ export default function Home() {
   const result=await supabase.from('products').select('*').order('created_at',{ascending:false});
   if(!active)return; if(result.error)setError(result.error.message);else setProducts(result.data||[]);
   const reviewResult=await supabase.from('product_reviews').select('id, customer_name, review_text, rating, created_at').eq('status','approved').order('created_at',{ascending:false}).limit(6);
-  if(active&&!reviewResult.error)setReviews(reviewResult.data||[]);setLoading(false);
+  if(active&&!reviewResult.error)setReviews(reviewResult.data||[]);if(active)window.dispatchEvent(new CustomEvent('hausly-catalogue-sync',{detail:result.data||[]}));setLoading(false);
  }
  load();const channel=supabase.channel('public-products-catalogue').on('postgres_changes',{event:'*',schema:'public',table:'products'},()=>load()).on('postgres_changes',{event:'*',schema:'public',table:'product_reviews'},()=>load()).subscribe();
  return()=>{active=false;supabase.removeChannel(channel)};
