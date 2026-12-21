@@ -12,8 +12,7 @@ const wa = text => 'https://wa.me/917038170065?text='+encodeURIComponent(text);
 
 export default function Home() {
  const [products,setProducts]=useState([]),[reviews,setReviews]=useState([]),[search,setSearch]=useState(''),[availability,setAvailability]=useState('All availability'),[category,setCategory]=useState('All'),[loading,setLoading]=useState(true),[error,setError]=useState(''),[customOpen,setCustomOpen]=useState(false),[customName,setCustomName]=useState(''),[customIdea,setCustomIdea]=useState('');
- useEffect(()=>{let active=true; async function load(){
-  if(!isSupabaseConfigured){setError('Supabase is not connected yet. Add your project URL and publishable key to Cloudflare environment variables.');setLoading(false);return;}
+ useEffect(()=>{let active=true; if(!isSupabaseConfigured){setError('Supabase is not connected yet. Add your project URL and publishable key to Cloudflare environment variables.');setLoading(false);return()=>{active=false};} async function load(){
   const result=await supabase.from('products').select('id, product_code, name, size, availability, image_url, price, created_at, is_bestseller').order('created_at',{ascending:false});
   if(!active)return; if(result.error)setError(result.error.message);else setProducts(result.data||[]);
   const reviewResult=await supabase.from('product_reviews').select('id, customer_name, review_text, rating, created_at').eq('status','approved').order('created_at',{ascending:false}).limit(6);
