@@ -270,3 +270,34 @@ body{background:var(--hausly-paper);color:var(--hausly-ink)}
 @media(prefers-reduced-motion:reduce){
   *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+
+/* Slim animated offer ribbon above the navigation */
+.offer-ribbon{
+  height:32px;display:flex;align-items:center;overflow:hidden;
+  background:#263d31;color:#f7f3eb;border-bottom:1px solid #b69a73;
+  white-space:nowrap;position:relative;z-index:21;
+}
+.offer-ribbon-track{
+  display:flex;align-items:center;width:max-content;flex-shrink:0;
+  animation:hausly-offer-marquee 26s linear infinite;
+  will-change:transform;
+}
+.offer-ribbon-group{
+  display:flex;align-items:center;gap:34px;padding-right:34px;
+  font-size:10px;font-weight:600;letter-spacing:1.65px;text-transform:uppercase;
+}
+.offer-ribbon-star{color:#d7b889;font-size:12px}
+.offer-ribbon:hover .offer-ribbon-track{animation-play-state:paused}
+@keyframes hausly-offer-marquee{
+  from{transform:translateX(0)}
+  to{transform:translateX(-50%)}
+}
+@media(max-width:600px){
+  .offer-ribbon{height:29px}
+  .offer-ribbon-group{font-size:9px;letter-spacing:1.2px;gap:22px;padding-right:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  .offer-ribbon-track{animation:none;transform:none}
+  .offer-ribbon-group[aria-hidden="true"]{display:none}
+}
