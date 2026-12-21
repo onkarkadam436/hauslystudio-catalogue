@@ -439,3 +439,141 @@ body{background:var(--hausly-paper);color:var(--hausly-ink)}
  .about-values{padding:58px 6%}.about-value-grid{grid-template-columns:1fr;margin-top:25px}.about-value-grid article{min-height:0;padding:25px}
  .about-promise{grid-template-columns:1fr;gap:30px;padding:58px 7%}.about-cta{padding:60px 6%}
 }
+
+
+
+/* Hausly Studio — customer-first black + neon refresh
+   Keep product discovery bright and readable; use neon as a focused action accent. */
+:root{
+  --hausly-ink:#101214;
+  --hausly-muted:#687078;
+  --hausly-line:#e2e6e8;
+  --hausly-paper:#f7f8f7;
+  --hausly-sand:#eef1ef;
+  --hausly-olive:#c8ff00;
+  --hausly-gold:#c8ff00;
+  --hausly-neon:#c8ff00;
+  --hausly-cyan:#35d9ed;
+  --hausly-night:#090c0f;
+  --hausly-panel:#151a1e;
+}
+body{background:var(--hausly-paper);color:var(--hausly-ink)}
+::selection{background:#c8ff00;color:#101214}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--hausly-cyan);outline-offset:3px}
+.site-header{background:#090c0f;color:#f7f8f7;border-bottom:1px solid #272e33;box-shadow:0 5px 24px #00000012}
+.brand{color:#f7f8f7}
+.brand-mark{background:var(--hausly-neon);color:#101214;box-shadow:0 0 18px #c8ff0030}
+.site-header nav a{color:#c4cbd0;transition:color .2s ease}
+.site-header nav a:hover,.site-header nav a.active{color:var(--hausly-neon)}
+.admin-link{border-color:#424b50;color:#f7f8f7!important;background:#151a1e}
+.admin-link:hover{border-color:var(--hausly-neon);color:var(--hausly-neon)!important}
+.offer-ribbon{background:var(--hausly-neon);color:#101214;border-color:#c8ff00}
+.offer-ribbon,.offer-ribbon *{color:#101214}
+.hero{position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 82% 15%,#26353b 0%,transparent 38%),linear-gradient(115deg,#090c0f 0%,#151b1f 58%,#20282c 100%);color:#f6f8f6}
+.hero:after{content:"";position:absolute;z-index:-1;width:420px;height:420px;right:-190px;bottom:-280px;border:1px solid #c8ff0030;border-radius:50%;box-shadow:0 0 0 35px #c8ff0008,0 0 0 75px #c8ff0005}
+.hero-kicker,.hero .eyebrow{color:#aeb8bd}
+.hero-kicker span{background:var(--hausly-neon);box-shadow:0 0 12px #c8ff00a0}
+.hero-copy h1{color:#f7f8f7}
+.hero-copy h1 em{color:var(--hausly-neon)}
+.hero-copy>p{color:#c0c8cc}
+.hero-showcase-image{border-color:#050708;outline-color:#c8ff00;box-shadow:0 22px 55px #0008,0 0 28px #c8ff0018}
+.hero-showcase-image:hover{box-shadow:0 28px 60px #0009,0 0 34px #c8ff0025}
+.hero-foot{border-color:#ffffff25;color:#b6c0c4}
+.hero-foot svg{color:var(--hausly-neon)}
+.catalogue{color:var(--hausly-ink)}
+.eyebrow{color:#68747a}
+.section-heading h2,.merch-heading h2,.reviews-heading h2{color:#101416}
+.section-heading h2 span{color:#758087}
+.search-box,.availability-filter{border-color:#d7dddf;background:#fff;color:#687078;border-radius:3px}
+.search-box:focus-within,.availability-filter:focus-within{border-color:#849d00;box-shadow:0 0 0 3px #c8ff0028}
+.product-card{border:1px solid #e0e5e6;border-radius:5px;overflow:hidden;box-shadow:0 5px 18px #10182008;transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease}
+.product-card:hover{transform:translateY(-4px);border-color:#b8d84c;box-shadow:0 14px 32px #10182016}
+.product-image-wrap{background:#e9edef}
+.availability{border-radius:2px;font-weight:700;box-shadow:0 2px 8px #00000012}
+.in-stock{color:#244c20}
+.product-info{background:#fff}
+.product-code{color:#788400;font-weight:700}
+.product-info h2{color:#15191b}
+.product-size{color:#69737a}
+.product-price{color:#111719}
+.whatsapp-button,.primary-button,.custom-order-button,.about-primary-link{
+ background:var(--hausly-neon);color:#101214;border:1px solid var(--hausly-neon);
+ border-radius:3px;font-weight:700;box-shadow:0 3px 0 #819f00;transition:transform .18s ease,box-shadow .18s ease,background .18s ease
+}
+.whatsapp-button:hover,.primary-button:hover,.custom-order-button:hover,.about-primary-link:hover{
+ background:#d7ff45;color:#101214;transform:translateY(-1px);box-shadow:0 5px 0 #819f00,0 8px 18px #c8ff0028
+}
+.whatsapp-button:active,.primary-button:active,.custom-order-button:active{transform:translateY(1px);box-shadow:0 1px 0 #819f00}
+.category-tabs button{border-color:#d6dddf;background:#fff;color:#4e585e;border-radius:20px}
+.category-tabs button:hover,.category-tabs button.active{background:#111719;border-color:#111719;color:var(--hausly-neon)}
+.merch-section{border-color:#dfe4e5}
+.merch-heading>span{color:#7b858a}
+.recent-item{border-color:#e0e5e6;border-radius:4px;background:#fff}
+.recent-item:hover{border-color:#b6d633;box-shadow:0 8px 20px #10182010}
+.recent-item strong{color:#15191b}
+.recent-item small{color:#758087}
+.quick-view{background:#111719;color:var(--hausly-neon);border:1px solid #c8ff00;border-radius:2px}
+.share-product-button{border-color:#d9dfe1;border-radius:3px;color:#273238}
+.share-product-button:hover{background:#eff7d7;border-color:#a6c72b;color:#111719}
+.custom-order-section{background:#111719;color:#f6f8f6;border-color:#303a3f}
+.custom-order-section .eyebrow{color:#b7c1c5}
+.custom-order-section h2{color:#fff}
+.custom-order-section p{color:#c0c9cd}
+.reviews-section{color:#15191b}
+.reviews-heading p{color:#737e84}
+.reviews-heading>a,.review-empty a{color:#4c6500;border-color:#a9c83a}
+.review-card,.review-empty,.review-submit-form{background:#fff;border-color:#e0e5e6;border-radius:4px}
+.review-stars{color:#8cae00}
+.review-card p{color:#3c4549}
+.review-card small{color:#78838a}
+.review-empty{color:#667178}
+.review-submit-form h3{color:#14191b}
+.review-submit-form>p,.review-submit-form label{color:#68747a}
+.review-submit-form input,.review-submit-form select,.review-submit-form textarea,.custom-modal input,.custom-modal textarea{border-color:#d7dfe1;background:#fbfcfc;border-radius:3px;color:#15191b}
+.review-submit-form input:focus,.review-submit-form select:focus,.review-submit-form textarea:focus,.custom-modal input:focus,.custom-modal textarea:focus{border-color:#9ab900;outline:2px solid #c8ff0040}
+.footer{background:#090c0f;border-color:#252d31;color:#9da8ad}
+.footer a{color:#c8ff00}
+.footer a:hover{color:#fff}
+.admin-shell{background:#0d1114;color:#f1f4f4}
+.admin-shell .eyebrow{color:#aeb8bd}
+.admin-top h1,.admin-top p{color:#f1f4f4}
+.admin-top p{color:#aeb8bd}
+.login-panel,.admin-dashboard .product-form,.admin-list,.admin-reviews{background:#171d21;border-color:#303a40;color:#edf1f2}
+.login-panel h1,.form-title h2{color:#f7f8f8}
+.login-panel>p,.admin-reviews>p{color:#b1bbc0}
+.login-panel label,.product-form label{color:#c5cdd1}
+.login-panel input,.product-form input,.product-form select{background:#0e1316;border-color:#3b464c;color:#f2f5f5}
+.outline-button,.icon-button{background:#20282d;border-color:#465158;color:#eaf0f1}
+.outline-button:hover{border-color:var(--hausly-neon);color:var(--hausly-neon)}
+.admin-toolbar{border-color:#354047}
+.admin-row{border-color:#303a40}
+.admin-product strong{color:#f2f5f5}
+.admin-product span{color:#aab5ba}
+.admin-thumb{background:#0e1316}
+.bestseller-toggle{border-color:#3b464c}
+.bestseller-toggle input{accent-color:var(--hausly-neon)}
+.upload-label{border-color:#58656b}
+.image-preview{color:#dce3e5}
+.admin-review-row{border-color:#303a40}
+.admin-review-row p{color:#c3cdd1}
+.admin-review-row small{color:#aab5ba}
+.form-error{background:#3a2022;color:#ffb8b8}
+.form-success{background:#1d3423;color:#c5f3bd}
+.modal-backdrop{background:#050809d9}
+.product-modal,.custom-modal{background:#171d21;color:#f2f5f5;border:1px solid #3b464c}
+.product-modal-copy h2,.custom-modal h2{color:#f7f8f8}
+.product-modal-copy>p,.product-modal-note{color:#c0c9cd}
+.product-modal-price{border-color:#3b464c}
+.product-modal-price small{color:#aeb8bd}
+.modal-close{background:#20282d;border-color:#465158;color:#f2f5f5}
+.modal-share{color:#c5d0d4}
+@media(max-width:760px){
+ .site-header nav{gap:12px}
+ .hero{background:linear-gradient(145deg,#090c0f,#192126)}
+ .custom-order-section{padding:32px 6%}
+ .product-card:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .product-card,.recent-item,.whatsapp-button,.primary-button,.custom-order-button,.hero-showcase-image{transition:none}
+ .product-card:hover,.recent-item:hover{transform:none}
+}
