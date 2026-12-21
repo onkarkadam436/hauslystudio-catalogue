@@ -72,7 +72,6 @@ export default function Home() {
           <div className="hero-kicker"><span/> THE HAUSLY COLLECTION</div>
           <h1>Your favourite cars,<br/><em>framed in style.</em></h1>
           <p>Automotive display frames, crafted to bring the cars you love into your space. Discover your next favourite piece from Hausly Studio.</p>
-          <a className="hero-cta" href="#collection">EXPLORE THE COLLECTION <span>↗</span></a>
         </div>
         <div className="hero-showcase">
           <img
