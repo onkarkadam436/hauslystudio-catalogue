@@ -1,36 +1,17 @@
-import { MessageCircle } from 'lucide-react';
-
-const whatsappNumber = '917038170065';
-const isAvailable = value => ['available', 'in stock'].includes(String(value || '').trim().toLowerCase());
-
-export default function ProductCard({ product }) {
-  const price = Number(product.price || 0);
-  const formattedPrice = price > 0 ? `₹${price.toLocaleString('en-IN')}` : 'Price on request';
-  const message = `Hi Hausly Studio! I'm interested in this frame.\nProduct Code: ${product.product_code}\nName: ${product.name}\nSize: ${product.size}\nMRP: ${formattedPrice}\nPlease share more details.`;
-  const href = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
-
-  return (
-    <article className="product-card">
-      <div className="product-image-wrap">
-        {product.image_url
-          ? <img src={product.image_url} alt={product.name} loading="lazy" />
-          : <div className="image-placeholder"><span>HAUSLY</span><small>FRAME COLLECTION</small></div>}
-        <span className={`availability ${isAvailable(product.availability) ? 'in-stock' : 'status-neutral'}`}>
-          {product.availability || 'Contact for availability'}
-        </span>
-      </div>
-      <div className="product-info">
-        <div className="product-code">{product.product_code}</div>
-        <h2>{product.name}</h2>
-        <p className="product-size">Size: {product.size}</p>
-        <div className="product-price-row">
-          <span className="price-label">MRP</span>
-          <p className="product-price">{formattedPrice}</p>
-        </div>
-        <a className="whatsapp-button" href={href} target="_blank" rel="noreferrer">
-          <MessageCircle size={17} /> Enquire on WhatsApp
-        </a>
-      </div>
-    </article>
-  );
+import { useState } from 'react';
+import { MessageCircle, Share2, Eye, X, Check } from 'lucide-react';
+const whatsappNumber='917038170065';
+const isAvailable=value=>['available','in stock'].includes(String(value||'').trim().toLowerCase());
+const formatPrice=value=>Number(value||0)>0?'₹'+Number(value).toLocaleString('en-IN'):'Price on request';
+export default function ProductCard({product}){
+ const [detailsOpen,setDetailsOpen]=useState(false),[copied,setCopied]=useState(false);
+ const formattedPrice=formatPrice(product.price);
+ const message='Hi Hausly Studio! I\\'m interested in this frame.\\nProduct Code: '+product.product_code+'\\nName: '+product.name+'\\nSize: '+product.size+'\\nMRP: '+formattedPrice+'\\nPlease share more details.';
+ const href='https://wa.me/'+whatsappNumber+'?text='+encodeURIComponent(message);
+ async function shareProduct(){const data={title:product.name,text:product.name+' · '+product.product_code+' · '+formattedPrice+' — Hausly Studio',url:window.location.origin+'/#collection'};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(data.text+'\\n'+data.url);setCopied(true);window.setTimeout(()=>setCopied(false),1800)}else window.prompt('Copy product details:',data.text+'\\n'+data.url)}catch(e){if(e.name!=='AbortError')console.error('Share failed',e)}}
+ return <>
+ <article className="product-card"><button type="button" className="product-image-action" onClick={()=>setDetailsOpen(true)} aria-label={'View details for '+product.name}><div className="product-image-wrap">{product.image_url?<img src={product.image_url} alt={product.name} loading="lazy"/>:<div className="image-placeholder"><span>HAUSLY</span><small>FRAME COLLECTION</small></div>}<span className={'availability '+(isAvailable(product.availability)?'in-stock':'status-neutral')}>{product.availability||'Contact for availability'}</span><span className="quick-view"><Eye size={14}/> Quick view</span></div></button>
+ <div className="product-info"><div className="product-code">{product.product_code}</div><h2>{product.name}</h2><p className="product-size">Size: {product.size}</p><div className="product-price-row"><span className="price-label">MRP</span><p className="product-price">{formattedPrice}</p></div><div className="product-actions"><a className="whatsapp-button" href={href} target="_blank" rel="noreferrer"><MessageCircle size={16}/> Enquire</a><button type="button" className="share-product-button" onClick={shareProduct} aria-label={'Share '+product.name} title={copied?'Copied':'Share product'}>{copied?<Check size={16}/>:<Share2 size={16}/>}</button></div></div></article>
+ {detailsOpen&&<div className="modal-backdrop" onMouseDown={e=>{if(e.target===e.currentTarget)setDetailsOpen(false)}}><section className="product-modal" role="dialog" aria-modal="true" aria-label={product.name+' details'}><button type="button" className="modal-close" aria-label="Close details" onClick={()=>setDetailsOpen(false)}><X/></button><div className="product-modal-image">{product.image_url?<img src={product.image_url} alt={product.name}/>:<div className="image-placeholder">HAUSLY</div>}</div><div className="product-modal-copy"><span className="product-code">{product.product_code}</span><h2>{product.name}</h2><p>Size: {product.size}</p><span className={'availability '+(isAvailable(product.availability)?'in-stock':'status-neutral')}>{product.availability||'Contact for availability'}</span><div className="product-modal-price"><small>MRP</small><strong>{formattedPrice}</strong></div><p className="product-modal-note">A thoughtful automotive display piece, made to bring your favourite car into your space.</p><a className="whatsapp-button" href={href} target="_blank" rel="noreferrer"><MessageCircle size={17}/> Enquire about this frame</a><button className="modal-share" type="button" onClick={shareProduct}><Share2 size={15}/> Share this frame</button></div></section></div>}
+ </>;
 }

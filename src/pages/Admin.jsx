@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { LogIn, LogOut, Plus, Pencil, Trash2, Upload, X, Save, Image as ImageIcon } from 'lucide-react';
 import { supabase, isSupabaseConfigured, adminUserId, adminEmail, adminUsername, isAdminUser } from '../lib/supabase';
 
-const emptyForm = { product_code: '', name: '', size: 'A4', price: '', availability: 'Available', image_url: '' };
+const emptyForm = { product_code: '', name: '', size: 'A4', price: '', availability: 'Available', image_url: '', is_bestseller: false };
 
 export default function Admin() {
   const navigate = useNavigate();
@@ -12,6 +12,7 @@ export default function Admin() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [products, setProducts] = useState([]);
+  const [reviews, setReviews] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [selectedImage, setSelectedImage] = useState(null);
   const [editing, setEditing] = useState(null);
@@ -49,6 +50,8 @@ export default function Admin() {
     const { data, error: loadError } = await supabase.from('products').select('*').order('created_at', { ascending: false });
     if (loadError) setError(loadError.message);
     else setProducts(data || []);
+    const reviewResult = await supabase.from('product_reviews').select('*').order('created_at', { ascending: false });
+    if (!reviewResult.error) setReviews(reviewResult.data || []);
   }
 
   async function login(event) {
@@ -94,7 +97,8 @@ export default function Admin() {
       size: product.size || '',
       price: product.price ?? '',
       availability: product.availability || 'Available',
-      image_url: product.image_url || ''
+      image_url: product.image_url || '',
+      is_bestseller: Boolean(product.is_bestseller)
     });
     setError('');
     setMessage('');
@@ -154,7 +158,8 @@ export default function Admin() {
       // Existing rows may have NULL prices from before the price field was added.
       price: Number(String(form.price).trim()),
       availability: form.availability.trim(),
-      image_url: imageUrl
+      image_url: imageUrl,
+      is_bestseller: Boolean(form.is_bestseller)
     };
     if (!Number.isFinite(payload.price) || payload.price < 0) {
       setError('Enter a valid price greater than or equal to ₹0.');
@@ -172,6 +177,13 @@ export default function Admin() {
       setShowForm(false);
       await loadProducts();
     }
+    setBusy(false);
+  }
+
+  async function updateReviewStatus(review, status) {
+    setBusy(true); setError('');
+    const { error: reviewError } = await supabase.from('product_reviews').update({ status }).eq('id', review.id);
+    if (reviewError) setError(reviewError.message); else { setMessage('Review '+status+'.'); await loadProducts(); }
     setBusy(false);
   }
 
@@ -215,11 +227,13 @@ export default function Admin() {
         <label>Size<input required maxLength={80} value={form.size} onChange={event=>updateFormField('size',event.target.value)} placeholder="e.g. A4 / 8 × 12 inch"/></label>
         <label>Price (INR)<input type="number" required min="0" step="0.01" value={form.price} onChange={event=>updateFormField('price',event.target.value)} placeholder="e.g. 799"/></label>
         <label>Availability<select value={form.availability} onChange={event=>updateFormField('availability',event.target.value)}><option>Available</option><option>Out of stock</option><option>Made to order</option><option>Coming soon</option></select></label>
+        <label className="bestseller-toggle"><span>Feature in Bestsellers</span><input type="checkbox" checked={form.is_bestseller} onChange={event=>updateFormField('is_bestseller',event.target.checked)}/></label>
       </div>
       <label className="upload-label"><span><Upload size={18}/> Upload frame image</span><input type="file" accept="image/jpeg,image/png,image/webp" onChange={event=>{ const file=event.target.files?.[0] || null; setSelectedImage(file); if(file) uploadImage(file); }}/><small>JPG, PNG or WebP · maximum 8 MB</small></label>
       {form.image_url && <div className="image-preview"><img src={form.image_url} alt="Frame preview"/><button type="button" className="text-button" onClick={()=>{setForm({...form,image_url:''});setSelectedImage(null);}}>Remove image</button></div>}
       <div className="form-actions"><button type="button" className="outline-button" onClick={()=>setShowForm(false)}>Cancel</button><button className="primary-button" disabled={busy}><Save size={16}/>{busy ? 'Saving…' : 'Save frame'}</button></div>
     </form>}
+    <section className="admin-reviews"><div className="form-title"><h2>Customer reviews</h2><span>{reviews.filter(r=>r.status==='pending').length} pending</span></div><p>Only approved reviews appear on the public catalogue.</p>{reviews.length ? reviews.map(review=><div className="admin-review-row" key={review.id}><div><strong>{review.customer_name} · {'★'.repeat(review.rating)}</strong><p>{review.review_text}</p><small>{review.status}</small></div>{review.status==='pending'&&<><button className="outline-button" disabled={busy} onClick={()=>updateReviewStatus(review,'approved')}>Approve</button><button className="text-button" disabled={busy} onClick={()=>updateReviewStatus(review,'rejected')}>Reject</button></>}</div>) : <p>No customer reviews yet.</p>}</section>
     <div className="admin-list">
       {products.map(product=><div className="admin-row" key={product.id}>
         <div className="admin-thumb">{product.image_url ? <img src={product.image_url} alt=""/> : <ImageIcon/>}</div>
