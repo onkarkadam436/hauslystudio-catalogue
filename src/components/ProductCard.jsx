@@ -6,7 +6,7 @@ const formatPrice=value=>Number(value||0)>0?'₹'+Number(value).toLocaleString('
 export default function ProductCard({product}){
  const [detailsOpen,setDetailsOpen]=useState(false),[copied,setCopied]=useState(false);
  const formattedPrice=formatPrice(product.price);
- const message='Hi Hausly Studio! I\\'m interested in this frame.\\nProduct Code: '+product.product_code+'\\nName: '+product.name+'\\nSize: '+product.size+'\\nMRP: '+formattedPrice+'\\nPlease share more details.';
+ const message="Hi Hausly Studio! I'm interested in this frame.\nProduct Code: "+product.product_code+"\nName: "+product.name+"\nSize: "+product.size+"\nMRP: "+formattedPrice+"\nPlease share more details.";
  const href='https://wa.me/'+whatsappNumber+'?text='+encodeURIComponent(message);
  async function shareProduct(){const data={title:product.name,text:product.name+' · '+product.product_code+' · '+formattedPrice+' — Hausly Studio',url:window.location.origin+'/#collection'};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(data.text+'\\n'+data.url);setCopied(true);window.setTimeout(()=>setCopied(false),1800)}else window.prompt('Copy product details:',data.text+'\\n'+data.url)}catch(e){if(e.name!=='AbortError')console.error('Share failed',e)}}
  return <>
