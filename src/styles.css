@@ -119,3 +119,20 @@
 .hero-showcase-image{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;object-position:center;border:10px solid #171816;outline:1px solid #74664e;box-shadow:0 22px 42px #40362930}
 @media(max-width:900px){.hero-main{grid-template-columns:minmax(0,1fr) minmax(320px,1fr);gap:24px}.hero-showcase-image{border-width:8px}}
 @media(max-width:760px){.hero-main{grid-template-columns:1fr;gap:20px}.hero-showcase{width:100%}.hero-showcase-image{width:100%;aspect-ratio:16/9;border-width:7px}.hero-foot{margin-top:18px}}
+
+
+/* Final hero polish: editorial, product-led, compact, and button-free */
+.hero{padding:clamp(30px,3.2vw,48px) 8% 22px;background:linear-gradient(115deg,#ece9e1 0%,#e9e5dc 58%,#e5e0d6 100%)}
+.hero-main{max-width:1500px;grid-template-columns:minmax(0,.82fr) minmax(420px,1.18fr);gap:clamp(28px,4vw,68px)}
+.hero-copy{padding:10px 0}
+.hero-kicker{font-size:10px;letter-spacing:2.2px}
+.hero-copy h1{font-size:clamp(40px,4.4vw,66px);line-height:1.04;letter-spacing:-2px;margin:17px 0 15px}
+.hero-copy h1 em{color:#927c62}
+.hero-copy>p{max-width:470px;margin:0;color:#68645d;font-size:14px;line-height:1.75}
+.hero-showcase{padding:0;overflow:visible}
+.hero-showcase-image{aspect-ratio:16/9;object-fit:cover;object-position:center;border:9px solid #191a17;outline:1px solid #8e795b;box-shadow:0 20px 44px #33291f2b,0 3px 8px #33291f18;transition:transform .45s ease,box-shadow .45s ease}
+.hero-showcase-image:hover{transform:translateY(-3px);box-shadow:0 26px 52px #33291f35,0 3px 8px #33291f18}
+.hero-foot{margin-top:25px;padding-top:14px}
+@media(max-width:900px){.hero{padding:32px 6% 22px}.hero-main{grid-template-columns:minmax(0,.9fr) minmax(300px,1.1fr);gap:25px}.hero-copy h1{font-size:clamp(36px,5vw,52px)}.hero-showcase-image{border-width:7px}}
+@media(max-width:760px){.hero{padding:30px 6% 20px}.hero-main{grid-template-columns:1fr;gap:19px}.hero-copy{padding:0}.hero-copy h1{font-size:clamp(39px,9vw,54px);margin:13px 0 10px}.hero-copy>p{font-size:13px}.hero-showcase-image{aspect-ratio:16/9;border-width:6px}.hero-foot{margin-top:18px}}
+@media(prefers-reduced-motion:reduce){.hero-showcase-image{transition:none}}
