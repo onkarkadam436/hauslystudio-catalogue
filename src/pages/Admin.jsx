@@ -192,7 +192,7 @@ export default function Admin() {
       const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: '' });
       if (!rows.length) throw new Error('The selected file has no product rows.');
       const normalise = value => String(value ?? '').trim();
-      const key = value => normalise(value).toLowerCase().replace(/[\\s_-]+/g, '');
+      const key = value => normalise(value).toLowerCase().replace(/[\s_-]+/g, '');
       const existing = new Set(products.map(p => normalise(p.product_code).toLowerCase()));
       const seen = new Set();
       const payloads = rows.map((row, index) => {
@@ -206,7 +206,7 @@ export default function Admin() {
         const availability = normalise(cells.availability || cells.stockstatus) || 'Available';
         const codeKey = product_code.toLowerCase();
         if (!product_code || !name || !size || !image_url || !priceText || !Number.isFinite(price) || price < 0) throw new Error('Row ' + (index+2) + ': product_code, name, size, price and image_url are required.');
-        if (!/^https?:\\/\\//i.test(image_url)) throw new Error('Row ' + (index+2) + ': image_url must be a public http(s) URL.');
+        if (!/^https?:\/\//i.test(image_url)) throw new Error('Row ' + (index+2) + ': image_url must be a public http(s) URL.');
         if (existing.has(codeKey) || seen.has(codeKey)) throw new Error('Row ' + (index+2) + ': duplicate product code "' + product_code + '".');
         seen.add(codeKey);
         const bestseller = String(cells.isbestseller || cells.bestseller || '').toLowerCase();
