@@ -711,4 +711,4 @@ button,a,input,select,textarea{accent-color:#c8ff35}
 .corporate-bottom h2{font:500 clamp(28px,4vw,42px) 'Playfair Display';margin:12px 0}
 .corporate-bottom p{font-size:13px;color:#b5c0b6;line-height:1.7;max-width:570px;margin:0 auto}
 .corporate-bottom .corporate-actions{justify-content:center}
-@media(max-width:760px){.site-header nav a:nth-child(3){display:none}.corporate-hero{padding:65px 7% 58px}.corporate-content{padding:55px 6% 65px}.corporate-use-grid,.corporate-steps{grid-template-columns:1fr}.corporate-use-card{min-height:0}.corporate-process{padding:25px 20px}.corporate-bottom{padding:30px 20px}}
+@media(max-width:760px){.site-header nav a:nth-child(4){display:none}.corporate-hero{padding:65px 7% 58px}.corporate-content{padding:55px 6% 65px}.corporate-use-grid,.corporate-steps{grid-template-columns:1fr}.corporate-use-card{min-height:0}.corporate-process{padding:25px 20px}.corporate-bottom{padding:30px 20px}}
