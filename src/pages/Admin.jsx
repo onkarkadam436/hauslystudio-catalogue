@@ -244,6 +244,6 @@ export default function Admin() {
         <div className="admin-product-card-actions"><button className="icon-button" aria-label={`Edit ${product.name}`} onClick={()=>openEdit(product)}><Pencil size={16}/></button><button className="icon-button danger-icon" aria-label={`Delete ${product.name}`} onClick={()=>deleteProduct(product)} disabled={busy}><Trash2 size={16}/></button></div>
       </article>)}
       {!visibleProducts.length && <div className="empty-state"><ImageIcon size={28}/><h3>{products.length ? 'No matching frames' : 'No frames added yet'}</h3><p>{products.length ? 'Try another product number.' : 'Use “Add new frame” to publish your first product.'}</p></div>}
-    </div>>
+    </div>
   </div></main>;
 }
