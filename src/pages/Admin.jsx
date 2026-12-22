@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LogIn, LogOut, Plus, Pencil, Trash2, Upload, X, Save, Image as ImageIcon } from 'lucide-react';
+import { LogIn, LogOut, Plus, Pencil, Trash2, Upload, X, Save, Search, Image as ImageIcon } from 'lucide-react';
 import { supabase, isSupabaseConfigured, adminUserId, adminEmail, adminUsername, isAdminUser } from '../lib/supabase';
 
 const emptyForm = { product_code: '', name: '', size: 'A4', price: '', availability: 'Available', image_url: '', is_bestseller: false };
@@ -12,6 +12,7 @@ export default function Admin() {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [products, setProducts] = useState([]);
+  const [productNumberSearch, setProductNumberSearch] = useState('');
   const [reviews, setReviews] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [selectedImage, setSelectedImage] = useState(null);
@@ -197,6 +198,8 @@ export default function Admin() {
     setBusy(false);
   }
 
+  const visibleProducts = products.filter(product => String(product.product_code || '').toLowerCase().includes(productNumberSearch.trim().toLowerCase()));
+
   if (!isSupabaseConfigured) return <main className="admin-shell"><div className="admin-panel"><h1>Admin setup required</h1><p>Add VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY to Cloudflare environment variables, then redeploy.</p></div></main>;
   if (!adminUserId || !adminEmail) return <main className="admin-shell"><div className="login-panel"><h1>Admin setup required</h1><p>Set VITE_SUPABASE_ADMIN_EMAIL and VITE_SUPABASE_ADMIN_USER_ID for your authorised Supabase Auth user in Cloudflare, then redeploy.</p></div></main>;
   if (!authReady) return <main className="admin-shell"><div className="login-panel"><p>Checking admin session…</p></div></main>;
@@ -204,7 +207,7 @@ export default function Admin() {
   if (!session) return <main className="admin-shell">
     <form className="login-panel" onSubmit={login}>
       <span className="eyebrow">HAUSLY STUDIO · SECURE AREA</span>
-      <h1>Admin Login</h1>
+      <h1>Admin Space</h1>
       <p>Sign in with your authorised Hausly Studio admin account.</p>
       {error && <div className="form-error" role="alert">{error}</div>}
       <label>Admin username<input type="text" autoComplete="username" required value={username} onChange={event=>setUsername(event.target.value)} placeholder={adminUsername}/></label>
@@ -218,7 +221,7 @@ export default function Admin() {
     <div className="admin-top"><div><span className="eyebrow">HAUSLY STUDIO</span><h1>Catalogue manager</h1><p>Add and update the frames shown on your public website.</p></div><button className="outline-button" onClick={logout} disabled={busy}><LogOut size={16}/> Sign out</button></div>
     {message && <div className="form-success" role="status">{message}</div>}
     {error && <div className="form-error" role="alert">{error}</div>}
-    <div className="admin-toolbar"><strong>{products.length} frame{products.length===1?'':'s'}</strong><button className="primary-button" onClick={openNew}><Plus size={17}/> Add new frame</button></div>
+    <div className="admin-toolbar"><strong>{visibleProducts.length} of {products.length} frame{products.length===1?'':'s'}</strong><div className="admin-toolbar-actions"><label className="admin-search"><Search size={17}/><input type="search" value={productNumberSearch} onChange={event=>setProductNumberSearch(event.target.value)} placeholder="Search product number…" aria-label="Search by product number"/></label><button className="primary-button" onClick={openNew}><Plus size={17}/> Add new frame</button></div></div>
     {showForm && <form className="product-form" onSubmit={saveProduct}>
       <div className="form-title"><h2>{editing ? 'Edit frame' : 'Add new frame'}</h2><button type="button" className="icon-button" aria-label="Close form" onClick={()=>setShowForm(false)}><X/></button></div>
       <div className="form-grid">
@@ -234,14 +237,13 @@ export default function Admin() {
       <div className="form-actions"><button type="button" className="outline-button" onClick={()=>setShowForm(false)}>Cancel</button><button className="primary-button" disabled={busy}><Save size={16}/>{busy ? 'Saving…' : 'Save frame'}</button></div>
     </form>}
     <section className="admin-reviews"><div className="form-title"><h2>Customer reviews</h2><span>{reviews.filter(r=>r.status==='pending').length} pending</span></div><p>Only approved reviews appear on the public catalogue.</p>{reviews.length ? reviews.map(review=><div className="admin-review-row" key={review.id}><div><strong>{review.customer_name} · {'★'.repeat(review.rating)}</strong><p>{review.review_text}</p><small>{review.status}</small></div>{review.status==='pending'&&<><button className="outline-button" disabled={busy} onClick={()=>updateReviewStatus(review,'approved')}>Approve</button><button className="text-button" disabled={busy} onClick={()=>updateReviewStatus(review,'rejected')}>Reject</button></>}</div>) : <p>No customer reviews yet.</p>}</section>
-    <div className="admin-list">
-      {products.map(product=><div className="admin-row" key={product.id}>
-        <div className="admin-thumb">{product.image_url ? <img src={product.image_url} alt=""/> : <ImageIcon/>}</div>
-        <div className="admin-product"><strong>{product.name}</strong><span>{product.product_code} · {product.size} · ₹{Number(product.price || 0).toLocaleString('en-IN')} · {product.availability}</span></div>
-        <button className="icon-button" aria-label={`Edit ${product.name}`} onClick={()=>openEdit(product)}><Pencil size={17}/></button>
-        <button className="icon-button danger-icon" aria-label={`Delete ${product.name}`} onClick={()=>deleteProduct(product)} disabled={busy}><Trash2 size={17}/></button>
-      </div>)}
-      {!products.length && <div className="empty-state"><ImageIcon size={28}/><h3>No frames added yet</h3><p>Use “Add new frame” to publish your first product.</p></div>}
+    <div className="admin-list admin-product-grid">
+      {visibleProducts.map(product=><article className="admin-product-card" key={product.id}>
+        <div className="admin-product-card-image">{product.image_url ? <img src={product.image_url} alt={product.name}/> : <ImageIcon/>}<span className={String(product.availability||'').toLowerCase()==='available'?'admin-available':''}>{product.availability}</span></div>
+        <div className="admin-product-card-copy"><small>{product.product_code}</small><strong>{product.name}</strong><span>{product.size} · ₹{Number(product.price || 0).toLocaleString('en-IN')}</span></div>
+        <div className="admin-product-card-actions"><button className="icon-button" aria-label={`Edit ${product.name}`} onClick={()=>openEdit(product)}><Pencil size={16}/></button><button className="icon-button danger-icon" aria-label={`Delete ${product.name}`} onClick={()=>deleteProduct(product)} disabled={busy}><Trash2 size={16}/></button></div>
+      </article>)}
+      {!visibleProducts.length && <div className="empty-state"><ImageIcon size={28}/><h3>{products.length ? 'No matching frames' : 'No frames added yet'}</h3><p>{products.length ? 'Try another product number.' : 'Use “Add new frame” to publish your first product.'}</p></div>}
     </div>
   </div></main>;
 }
