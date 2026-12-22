@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import * as XLSX from 'xlsx';
 import { LogIn, LogOut, Plus, Pencil, Trash2, Upload, X, Save, Search, Image as ImageIcon } from 'lucide-react';
 import { supabase, isSupabaseConfigured, adminUserId, adminEmail, adminUsername, isAdminUser } from '../lib/supabase';
 
@@ -13,6 +14,7 @@ export default function Admin() {
   const [password, setPassword] = useState('');
   const [products, setProducts] = useState([]);
   const [productNumberSearch, setProductNumberSearch] = useState('');
+  const [importing, setImporting] = useState(false);
   const [reviews, setReviews] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [selectedImage, setSelectedImage] = useState(null);
@@ -181,6 +183,48 @@ export default function Admin() {
     setBusy(false);
   }
 
+
+  async function importProducts(event) {
+    const file = event.target.files?.[0]; event.target.value = ''; if (!file) return;
+    setImporting(true); setError(''); setMessage('');
+    try {
+      const workbook = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+      const rows = XLSX.utils.sheet_to_json(workbook.Sheets[workbook.SheetNames[0]], { defval: '' });
+      if (!rows.length) throw new Error('The selected file has no product rows.');
+      const normalise = value => String(value ?? '').trim();
+      const key = value => normalise(value).toLowerCase().replace(/[\s_-]+/g, '');
+      const existing = new Set(products.map(p => normalise(p.product_code).toLowerCase()));
+      const seen = new Set();
+      const payloads = rows.map((row, index) => {
+        const cells = Object.fromEntries(Object.entries(row).map(([k,v]) => [key(k),v]));
+        const product_code = normalise(cells.productcode || cells.sku);
+        const name = normalise(cells.name || cells.productname);
+        const size = normalise(cells.size || cells.framesize);
+        const image_url = normalise(cells.imageurl || cells.image);
+        const priceText = normalise(cells.price || cells.mrp).replace(/[₹,]/g,'');
+        const price = Number(priceText);
+        const availability = normalise(cells.availability || cells.stockstatus) || 'Available';
+        const codeKey = product_code.toLowerCase();
+        if (!product_code || !name || !size || !image_url || !priceText || !Number.isFinite(price) || price < 0) throw new Error('Row ' + (index+2) + ': product_code, name, size, price and image_url are required.');
+        if (!/^https?:\/\//i.test(image_url)) throw new Error('Row ' + (index+2) + ': image_url must be a public http(s) URL.');
+        if (existing.has(codeKey) || seen.has(codeKey)) throw new Error('Row ' + (index+2) + ': duplicate product code "' + product_code + '".');
+        seen.add(codeKey);
+        const bestseller = String(cells.isbestseller || cells.bestseller || '').toLowerCase();
+        return { product_code, name, size, price, availability, image_url, is_bestseller: ['true','yes','1'].includes(bestseller) };
+      });
+      const { error: importError } = await supabase.from('products').insert(payloads);
+      if (importError) throw new Error(importError.code === '23505' ? 'A product code already exists. Check the file and try again.' : importError.message);
+      setMessage('Successfully imported ' + payloads.length + ' product' + (payloads.length===1?'':'s') + '.');
+      await loadProducts();
+    } catch (e) { setError('Bulk upload failed: ' + (e.message || 'Please check the file and try again.')); }
+    finally { setImporting(false); }
+  }
+  function downloadImportTemplate() {
+    const worksheet = XLSX.utils.aoa_to_sheet([['product_code','name','size','price','availability','image_url','is_bestseller'],['HS-001','Porsche 911 GT3','A4',799,'Available','https://example.com/frame.jpg','false']]);
+    const workbook = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(workbook, worksheet, 'Products');
+    XLSX.writeFile(workbook, 'hausly-product-upload-template.xlsx');
+  }
+
   async function updateReviewStatus(review, status) {
     setBusy(true); setError('');
     const { error: reviewError } = await supabase.from('product_reviews').update({ status }).eq('id', review.id);
@@ -221,7 +265,7 @@ export default function Admin() {
     <div className="admin-top"><div><span className="eyebrow">HAUSLY STUDIO</span><h1>Catalogue manager</h1><p>Add and update the frames shown on your public website.</p></div><button className="outline-button" onClick={logout} disabled={busy}><LogOut size={16}/> Sign out</button></div>
     {message && <div className="form-success" role="status">{message}</div>}
     {error && <div className="form-error" role="alert">{error}</div>}
-    <div className="admin-toolbar"><strong>{visibleProducts.length} of {products.length} frame{products.length===1?'':'s'}</strong><div className="admin-toolbar-actions"><label className="admin-search"><Search size={17}/><input type="search" value={productNumberSearch} onChange={event=>setProductNumberSearch(event.target.value)} placeholder="Search product number…" aria-label="Search by product number"/></label><button className="primary-button" onClick={openNew}><Plus size={17}/> Add new frame</button></div></div>
+    <section className="admin-metrics" aria-label="Catalogue analytics"><article><span>Total products</span><strong>{products.length}</strong></article><article><span>Available stock</span><strong>{products.filter(p=>['available','in stock'].includes(String(p.availability||'').toLowerCase())).length}</strong></article><article><span>Out of stock</span><strong>{products.filter(p=>String(p.availability||'').toLowerCase().includes('out of stock')||String(p.availability||'').toLowerCase().includes('unavailable')).length}</strong></article></section><div className="admin-toolbar"><strong>{visibleProducts.length} of {products.length} frame{products.length===1?'':'s'}</strong><div className="admin-toolbar-actions"><label className="admin-search"><Search size={17}/><input type="search" value={productNumberSearch} onChange={event=>setProductNumberSearch(event.target.value)} placeholder="Search product number…" aria-label="Search by product number"/></label><label className="bulk-upload-button"><Upload size={16}/>{importing?'Importing…':'Bulk upload'}<input type="file" accept=".csv,.xlsx,.xls" onChange={importProducts} disabled={importing}/></label><button className="outline-button" type="button" onClick={downloadImportTemplate}>Download template</button><button className="primary-button" onClick={openNew}><Plus size={17}/> Add new frame</button></div></div>
     {showForm && <form className="product-form" onSubmit={saveProduct}>
       <div className="form-title"><h2>{editing ? 'Edit frame' : 'Add new frame'}</h2><button type="button" className="icon-button" aria-label="Close form" onClick={()=>setShowForm(false)}><X/></button></div>
       <div className="form-grid">
