@@ -900,3 +900,23 @@ html{scroll-behavior:smooth}
   .product-actions .whatsapp-button { font-size: 11px; }
   .add-to-cart-button { font-size: 11px; }
 }
+
+
+/* Mobile navigation: Instagram shortcut and accessible slide-down menu */
+.mobile-header-actions{display:none}
+@media(max-width:760px){
+  .site-header{position:relative;z-index:30;display:grid;grid-template-columns:1fr auto;align-items:center;min-height:66px;height:auto;padding:9px 5%;gap:12px}
+  .mobile-header-actions{display:flex;align-items:center;gap:13px;grid-column:1;grid-row:1}
+  .mobile-instagram-link,.mobile-menu-toggle{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border:1px solid #39463e;background:#111916;color:#c8ff35;text-decoration:none;cursor:pointer}
+  .mobile-instagram-link{border-color:transparent;background:transparent}
+  .mobile-menu-toggle:hover,.mobile-instagram-link:hover{color:#e0ff91;border-color:#c8ff35}
+  .site-header>.brand{grid-column:2;grid-row:1;gap:7px;font-size:11px;letter-spacing:1.2px}
+  .site-header>.brand .brand-mark{width:30px;height:30px;font-size:18px}
+  .site-header>.brand small{font-size:7px;letter-spacing:2.5px}
+  .site-header nav{display:none;grid-column:1/-1;grid-row:2;width:100%;padding:9px 0 5px;align-items:stretch;gap:0;border-top:1px solid #29362f}
+  .site-header nav.mobile-menu-open{display:flex;flex-direction:column}
+  .site-header nav a{display:flex!important;align-items:center;min-height:47px;padding:12px 8px;border-bottom:1px solid #202b24;color:#e8eee9;font-size:13px!important;text-decoration:none}
+  .site-header nav a:last-child{margin-top:8px;justify-content:center;background:#c8ff35;color:#090d0c;border:1px solid #c8ff35}
+  .site-header nav a.active{color:#c8ff35}
+  .site-header nav a:last-child.active{color:#090d0c}
+}
