@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { getProductDetailPath, shareProductLink } from '../lib/productLinks';
 import { MessageCircle, Share2, Check, ShoppingBag } from 'lucide-react';
 
 const whatsappNumber='917038170065';
@@ -9,12 +10,11 @@ const formatPrice=value=>Number(value||0)>0?'₹'+Number(value).toLocaleString('
 export default function ProductCard({product,highlight=false}){
  const [copied,setCopied]=useState(false);
  const canAdd=isAvailable(product.availability),formattedPrice=formatPrice(product.price);
- const detailUrl='/product/'+encodeURIComponent(product.id);
- const shareUrl=window.location.origin+detailUrl;
+ const detailUrl=product?.id?getProductDetailPath(product.id):'/';
  const message="Hi Hausly Studio! I'm interested in this frame.\nProduct Code: "+product.product_code+"\nName: "+product.name+"\nSize: "+product.size+"\nMRP: "+formattedPrice+"\nPlease share more details.";
  const href='https://wa.me/'+whatsappNumber+'?text='+encodeURIComponent(message);
  function addToCart(){if(!canAdd)return;window.dispatchEvent(new CustomEvent('hausly-cart-add',{detail:product}));}
- async function shareProduct(){const data={title:product.name,text:product.name+' · '+product.product_code+' · '+formattedPrice+' — Hausly Studio',url:shareUrl};try{if(navigator.share)await navigator.share(data);else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(data.text+'\n'+data.url);setCopied(true);window.setTimeout(()=>setCopied(false),1800)}else window.prompt('Copy product link:',shareUrl)}catch(e){if(e.name!=='AbortError')console.error('Share failed',e)}}
+ async function shareProduct(){try{await shareProductLink(product,()=>{setCopied(true);window.setTimeout(()=>setCopied(false),1800)})}catch(e){console.error('Share failed',e);window.alert('Could not create this product link. Please refresh and try again.')}}
  return <article id={"product-"+product.id} className={"product-card"+(highlight?" product-card-highlight":"")}>
   <Link to={detailUrl} className="product-image-action" aria-label={'Open '+product.name+' product page'}>
    <div className="product-image-wrap">{product.image_url?<img src={product.image_url} alt={product.name} loading="lazy"/>:<div className="image-placeholder"><span>HAUSLY</span><small>FRAME COLLECTION</small></div>}<span className={'availability '+(canAdd?'in-stock':'status-neutral')}>{product.availability||'Contact for availability'}</span><span className="quick-view">View frame <span aria-hidden="true">↗</span></span></div>
