@@ -10,7 +10,8 @@ const price=value=>Number(value||0)>0?'₹'+Number(value).toLocaleString('en-IN'
 
 export default function ProductDetail(){
  const {id}=useParams();
- const [product,setProduct]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[zoom,setZoom]=useState(1),[pan,setPan]=useState({x:0,y:0}),[copied,setCopied]=useState(false);\n const stageRef=useRef(null),dragRef=useRef(null),pointersRef=useRef(new Map()),pinchRef=useRef(null);
+ const [product,setProduct]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[zoom,setZoom]=useState(1),[pan,setPan]=useState({x:0,y:0}),[copied,setCopied]=useState(false);
+ const stageRef=useRef(null),dragRef=useRef(null),pointersRef=useRef(new Map()),pinchRef=useRef(null);
  useEffect(()=>{let active=true;async function load(){if(!isSupabaseConfigured){setError('The product catalogue is temporarily unavailable.');setLoading(false);return;}const result=await supabase.from('products').select('*').eq('id',id).maybeSingle();if(!active)return;if(result.error||!result.data)setError('We could not find this frame. It may have been removed from the collection.');else setProduct(result.data);setLoading(false);}load();return()=>{active=false};},[id]);
  const canAdd=product&&available(product.availability);
  const message=product?'Hi Hausly Studio! I would like to enquire about this frame.\nProduct: '+product.name+'\nCode: '+product.product_code+'\nSize: '+product.size+'\nMRP: '+price(product.price)+'\nPlease confirm availability and delivery details.':'';
