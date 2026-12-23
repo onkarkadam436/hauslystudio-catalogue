@@ -799,3 +799,8 @@ html{scroll-behavior:smooth}
 .cart-summary .cart-payable-line strong{font:700 22px 'DM Sans';color:#c8ff35}
 @media(max-width:700px){.tiered-offer-ribbon{padding:10px 5%}.tiered-offer-track{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tiered-offer{min-height:55px;padding:9px 6px}.tiered-offer strong{font-size:12px}.tiered-offer span{font-size:11px}}
 @media(max-width:380px){.tiered-offer{border-radius:18px;gap:3px}.tiered-offer small{font-size:8px}}
+
+
+/* Cart add confirmation */
+.cart-add-notice{margin:14px 25px 0;padding:12px 14px;border:1px solid #718e37;background:#c8ff3512;color:#dfff9b;font-size:12px;line-height:1.5;font-weight:600}
+@media(max-width:600px){.cart-add-notice{margin:12px 18px 0}}
