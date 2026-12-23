@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { getProductDetailPath, shareProductLink } from '../lib/productLinks';
 import { MessageCircle, Share2, Check, ShoppingBag } from 'lucide-react';
 
 const whatsappNumber='917038170065';
@@ -9,8 +10,7 @@ const formatPrice=value=>Number(value||0)>0?'₹'+Number(value).toLocaleString('
 export default function ProductCard({product,highlight=false}){
  const [copied,setCopied]=useState(false);
  const canAdd=isAvailable(product.availability),formattedPrice=formatPrice(product.price);
- const detailUrl='/product/'+encodeURIComponent(product.id);
- const shareUrl=window.location.origin+detailUrl;
+ const detailUrl=product?.id?getProductDetailPath(product.id):'/';
  const message="Hi Hausly Studio! I'm interested in this frame.\nProduct Code: "+product.product_code+"\nName: "+product.name+"\nSize: "+product.size+"\nMRP: "+formattedPrice+"\nPlease share more details.";
  const href='https://wa.me/'+whatsappNumber+'?text='+encodeURIComponent(message);
  function addToCart(){if(!canAdd)return;window.dispatchEvent(new CustomEvent('hausly-cart-add',{detail:product}));}
