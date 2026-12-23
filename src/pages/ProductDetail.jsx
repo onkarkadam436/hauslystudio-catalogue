@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, Minus, Plus, RotateCcw, MessageCircle, ShoppingBag, Share2, Check } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { shareProductLink } from '../lib/productLinks';
 
 const whatsappNumber='917038170065';
 const available=value=>['available','in stock'].includes(String(value||'').trim().toLowerCase());
@@ -15,7 +16,7 @@ export default function ProductDetail(){
  const message=product?'Hi Hausly Studio! I would like to enquire about this frame.\nProduct: '+product.name+'\nCode: '+product.product_code+'\nSize: '+product.size+'\nMRP: '+price(product.price)+'\nPlease confirm availability and delivery details.':'';
  const enquiryUrl='https://wa.me/'+whatsappNumber+'?text='+encodeURIComponent(message);
  function addToCart(){if(product&&canAdd)window.dispatchEvent(new CustomEvent('hausly-cart-add',{detail:product}));}
- async function shareProduct(){if(!product)return;const url=window.location.href;try{if(navigator.share)await navigator.share({title:product.name,text:product.name+' · '+product.product_code+' — Hausly Studio',url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url);setCopied(true);window.setTimeout(()=>setCopied(false),1800)}else window.prompt('Copy product link:',url)}catch(e){if(e.name!=='AbortError')console.error('Share failed',e)}}
+ async function shareProduct(){if(!product)return;try{await shareProductLink(product,()=>{setCopied(true);window.setTimeout(()=>setCopied(false),1800)})}catch(e){console.error('Share failed',e);window.alert('Could not create this product link. Please refresh and try again.')}}
  return <main className="product-detail-page">
   <div className="product-detail-top"><Link to="/#collection" className="product-back-link"><ArrowLeft size={16}/> Back to collection</Link><span className="eyebrow">HAUSLY STUDIO · FRAME DETAILS</span></div>
   {loading?<div className="product-detail-message">Loading frame details…</div>:error?<div className="product-detail-message"><h1>Frame unavailable</h1><p>{error}</p><Link className="product-back-button" to="/">Explore the collection</Link></div>:<section className="product-detail-layout">
