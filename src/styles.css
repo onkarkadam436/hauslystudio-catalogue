@@ -782,7 +782,7 @@ html{scroll-behavior:smooth}
 
 /* Hausly tiered MRP offers ribbon — replaces the former buy-four-get-fifth-free strip */
 .tiered-offer-ribbon{height:auto;min-height:0;padding:13px 7.5%;background:linear-gradient(90deg,#090d0b,#111b13 50%,#090d0b);border-bottom:1px solid #34432c;overflow:hidden}
-.tiered-offer-track{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,26px)}
+.tiered-offer-track{max-width:1120px;margin:0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,2vw,26px)}
 .tiered-offer{min-height:64px;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;padding:12px 10px;border:1px solid #c8ff35;border-radius:999px;background:#0b100e;color:#f4f6f2;text-align:center;box-shadow:inset 0 0 18px #c8ff3509,0 0 14px #c8ff3510}
 .tiered-offer strong{color:#c8ff35;font-size:13px;font-weight:800}
 .tiered-offer span{font-size:12px;font-weight:700}
