@@ -2,12 +2,16 @@ import { Link, NavLink } from 'react-router-dom';
 import { Shield, ArrowUpRight, Instagram } from 'lucide-react';
 
 function OfferRibbon() {
-  const offer = 'SPECIAL OFFER  •  BUY 4 FRAMES, GET THE 5TH FREE';
+  const offers = [
+    { count: '1', discount: '7.5%' },
+    { count: '2', discount: '15%' },
+    { count: '3', discount: '20%' },
+    { count: '4', discount: '25%' },
+  ];
   return (
-    <div className="offer-ribbon" role="note" aria-label="Special offer: Buy 4 frames, get the fifth free">
-      <div className="offer-ribbon-track">
-        <span className="offer-ribbon-group">{offer}<span aria-hidden="true" className="offer-ribbon-star">✦</span> HAUSLY STUDIO</span>
-        <span className="offer-ribbon-group" aria-hidden="true">{offer}<span className="offer-ribbon-star">✦</span> HAUSLY STUDIO</span>
+    <div className="offer-ribbon tiered-offer-ribbon" role="note" aria-label="Selection offers: buy 1 get 7.5 percent off, buy 2 get 15 percent off, buy 3 get 20 percent off, buy 4 or more get 25 percent off MRP">
+      <div className="tiered-offer-track">
+        {offers.map(offer => <div className="tiered-offer" key={offer.count}><strong>Buy {offer.count}{offer.count === '4' ? '+' : ''}</strong><span>get {offer.discount} off</span><small>on MRP</small></div>)}
       </div>
     </div>
   );
