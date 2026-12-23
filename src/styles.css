@@ -778,3 +778,24 @@ html{scroll-behavior:smooth}
 .review-modal textarea{resize:vertical;min-height:110px}
 .review-modal .custom-order-button{width:100%;justify-content:center;margin-top:20px;padding:14px}
 @media(max-width:600px){.reviews-heading{align-items:flex-start;gap:16px;flex-direction:column}.review-empty{align-items:flex-start;flex-wrap:wrap}.review-empty p{flex-basis:calc(100% - 45px)}.review-empty .review-open-button{margin-left:36px}}
+
+
+/* Hausly tiered MRP offers ribbon — replaces the former buy-four-get-fifth-free strip */
+.tiered-offer-ribbon{height:auto;min-height:0;padding:13px 7.5%;background:linear-gradient(90deg,#090d0b,#111b13 50%,#090d0b);border-bottom:1px solid #34432c;overflow:hidden}
+.tiered-offer-track{max-width:1320px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,2vw,26px)}
+.tiered-offer{min-height:64px;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;padding:12px 10px;border:1px solid #c8ff35;border-radius:999px;background:#0b100e;color:#f4f6f2;text-align:center;box-shadow:inset 0 0 18px #c8ff3509,0 0 14px #c8ff3510}
+.tiered-offer strong{color:#c8ff35;font-size:13px;font-weight:800}
+.tiered-offer span{font-size:12px;font-weight:700}
+.tiered-offer small{width:100%;margin-top:-4px;color:#aab5ad;font-size:9px;letter-spacing:1.2px;text-transform:uppercase}
+.cart-summary .cart-offer-applied{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:17px;padding:11px 12px;border:1px solid #718e37;background:#c8ff3510}
+.cart-summary .cart-offer-applied span{color:#dfff9b;font-size:11px;font-weight:700}
+.cart-summary .cart-offer-applied b{color:#c8ff35;font-size:9px;letter-spacing:1px;white-space:nowrap}
+.cart-summary .cart-price-line{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:10px 0}
+.cart-summary .cart-price-line span{font-size:11px;color:#b5c0b7}
+.cart-summary .cart-price-line strong{font:600 13px 'DM Sans';color:#f4f6f2}
+.cart-summary .cart-discount-line strong{color:#c8ff35}
+.cart-summary .cart-payable-line{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:15px;padding-top:15px;border-top:1px solid #39483e}
+.cart-summary .cart-payable-line span{font-size:13px;font-weight:700;color:#f4f6f2}
+.cart-summary .cart-payable-line strong{font:700 22px 'DM Sans';color:#c8ff35}
+@media(max-width:700px){.tiered-offer-ribbon{padding:10px 5%}.tiered-offer-track{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tiered-offer{min-height:55px;padding:9px 6px}.tiered-offer strong{font-size:12px}.tiered-offer span{font-size:11px}}
+@media(max-width:380px){.tiered-offer{border-radius:18px;gap:3px}.tiered-offer small{font-size:8px}}
