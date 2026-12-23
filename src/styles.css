@@ -761,3 +761,20 @@ html{scroll-behavior:smooth}
 .product-card-highlight{border-color:#c8ff35!important;box-shadow:0 0 0 2px #c8ff35,0 0 34px #c8ff3540!important;animation:hausly-product-focus 1.8s ease-out}
 @keyframes hausly-product-focus{0%,35%{box-shadow:0 0 0 3px #c8ff35,0 0 38px #c8ff3560}100%{box-shadow:0 0 0 1px #c8ff3520,0 8px 24px #0003}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.product-card-highlight{animation:none}}
+
+
+/* Compact review CTA with an on-demand review modal */
+.reviews-heading{align-items:center}
+.review-open-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:12px 16px;border:1px solid #c8ff35;background:#c8ff35;color:#09100a;font:800 11px 'DM Sans';letter-spacing:.2px;cursor:pointer;text-decoration:none;transition:transform .2s,box-shadow .2s,background .2s}
+.review-open-button:hover{background:#dcff83;box-shadow:0 0 22px #c8ff3538;transform:translateY(-1px)}
+.review-empty{min-height:76px;display:flex;align-items:center;gap:16px;padding:16px 20px}
+.review-empty p{flex:1;margin:0}
+.review-status{color:#c8ff35;font-size:12px;line-height:1.6}
+.review-modal{width:min(520px,calc(100% - 32px));max-height:min(88vh,760px);overflow-y:auto}
+.review-modal h2{font:500 30px 'Playfair Display';margin:10px 0 4px}
+.review-modal-note{margin:0 0 16px;color:#aab5ad;font-size:12px;line-height:1.6}
+.review-modal label{display:flex;flex-direction:column;gap:8px;margin-top:16px;color:#b8c4bb;font-size:12px}
+.review-modal input,.review-modal select,.review-modal textarea{width:100%;padding:12px;border:1px solid #3a4940;background:#0a100d;color:#f4f6f2;border-radius:0;font:13px 'DM Sans';outline-color:#c8ff35}
+.review-modal textarea{resize:vertical;min-height:110px}
+.review-modal .custom-order-button{width:100%;justify-content:center;margin-top:20px;padding:14px}
+@media(max-width:600px){.reviews-heading{align-items:flex-start;gap:16px;flex-direction:column}.review-empty{align-items:flex-start;flex-wrap:wrap}.review-empty p{flex-basis:calc(100% - 45px)}.review-empty .review-open-button{margin-left:36px}}
