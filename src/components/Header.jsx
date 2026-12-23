@@ -13,6 +13,9 @@ function OfferRibbon() {
       <div className="tiered-offer-track">
         {offers.map(offer => <div className="tiered-offer" key={offer.count}><strong>Buy {offer.count}{offer.count === '3+' ? '' : ''}</strong><span>get {offer.discount} off</span><small>on MRP</small></div>)}
       </div>
+      <a className="ribbon-instagram-link" href="https://www.instagram.com/hauslystudio.in" target="_blank" rel="noreferrer" aria-label="Follow Hausly Studio on Instagram" title="Follow us on Instagram">
+        <Instagram size={20} strokeWidth={2}/>
+      </a>
     </div>
   );
 }
