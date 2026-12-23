@@ -900,3 +900,11 @@ html{scroll-behavior:smooth}
   .product-actions .whatsapp-button { font-size: 11px; }
   .add-to-cart-button { font-size: 11px; }
 }
+
+
+/* Keep the Recently Added strip on larger screens only */
+@media (max-width: 760px) {
+  .recent-section {
+    display: none !important;
+  }
+}
