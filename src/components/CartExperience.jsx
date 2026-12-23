@@ -19,7 +19,25 @@ export default function CartExperience(){
  const total=useMemo(()=>items.reduce((sum,item)=>sum+(Number(item.price)||0),0),[items]);
  const discountRate=discountFor(items.length),discountAmount=total*discountRate/100,discountedTotal=total-discountAmount;
  const hasUnknownPrice=items.some(item=>!(Number(item.price)>0));
- const message=['Hi Hausly Studio! I would like to enquire about these frames:','',...items.map((item,index)=>(index+1)+'. '+item.name+' | Code: '+item.product_code+' | Size: '+item.size+' | '+(Number(item.price)>0?'₹'+money(item.price):'Price on request')),'','Total MRP: '+(!hasUnknownPrice?'₹'+money(total):'Price on request for some items'),'Offer: '+(items.length?percent(discountRate)+' off MRP':'No offer applied'),'Discount: '+(!hasUnknownPrice?'₹'+money(discountAmount):'To be confirmed'),'Discounted MRP: '+(!hasUnknownPrice?'₹'+money(discountedTotal):'Price on request'),'Please confirm availability and delivery details.'].join('\\n');
+ const message=[
+  'Hi Hausly Studio! 👋',
+  'I would like to enquire about these frames:',
+  '',
+  ...items.map((item,index)=>[
+   (index+1)+'. *'+item.name+'*',
+   '   Code: '+item.product_code,
+   '   Size: '+item.size,
+   '   MRP: '+(Number(item.price)>0?'₹'+money(item.price):'Price on request')
+  ].join('\n')),
+  '',
+  '*ORDER SUMMARY*',
+  'Total MRP: '+(!hasUnknownPrice?'₹'+money(total):'Price on request for some items'),
+  'Offer applied: '+(items.length?percent(discountRate)+' off MRP':'No offer applied'),
+  'You save: '+(!hasUnknownPrice?'₹'+money(discountAmount):'To be confirmed'),
+  '*Discounted MRP: '+(!hasUnknownPrice?'₹'+money(discountedTotal):'Price on request')+'*',
+  '',
+  'Please confirm availability and delivery details.'
+ ].join('\n');
  const whatsappUrl='https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message);
  return <>
  <button className="cart-fab" type="button" onClick={()=>setOpen(true)} aria-label={'Open cart, '+items.length+' items'}><ShoppingBag size={19}/><span>My Cart</span><b>{items.length}</b></button>
