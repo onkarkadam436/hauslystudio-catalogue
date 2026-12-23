@@ -920,3 +920,29 @@ html{scroll-behavior:smooth}
   .site-header nav a.active{color:#c8ff35}
   .site-header nav a:last-child.active{color:#090d0c}
 }
+
+
+/* Context-aware scroll control: down at page top, up at page bottom */
+.scroll-navigation-button{
+  position:fixed;
+  right:20px;
+  bottom:82px;
+  z-index:45;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:44px;
+  height:44px;
+  border:1px solid #c8ff35;
+  border-radius:50%;
+  background:#c8ff35;
+  color:#090d0c;
+  box-shadow:0 6px 22px #0007;
+  cursor:pointer;
+  transition:transform .2s ease,background .2s ease;
+}
+.scroll-navigation-button:hover{transform:translateY(-3px);background:#dcff78}
+.scroll-navigation-button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:760px){
+  .scroll-navigation-button{right:14px;bottom:76px;width:42px;height:42px}
+}
