@@ -948,18 +948,27 @@ html{scroll-behavior:smooth}
 }
 
 
-/* Instagram shortcut in the top offers ribbon */
-.tiered-offer-ribbon{display:flex;align-items:center;gap:clamp(10px,2vw,24px)}
-.tiered-offer-track{flex:1;min-width:0}
-.ribbon-instagram-link{flex:0 0 42px;width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #c8ff35;border-radius:50%;color:#c8ff35;background:#0b100e;text-decoration:none;transition:background .2s ease,color .2s ease,transform .2s ease}
-.ribbon-instagram-link:hover{background:#c8ff35;color:#090d0b;transform:translateY(-2px)}
-.ribbon-instagram-link:focus-visible{outline:2px solid #fff;outline-offset:3px}
-@media(max-width:760px){
-  .tiered-offer-ribbon{gap:8px}
-  .ribbon-instagram-link{flex-basis:36px;width:36px;height:36px}
-  .ribbon-instagram-link svg{width:18px;height:18px}
+
+/* Instagram shortcut beside Admin Space in desktop navigation */
+.site-header nav .instagram-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:36px;
+  height:36px;
+  padding:0;
+  border:1px solid #39463e;
+  color:#c8ff35;
+  background:transparent;
+  text-decoration:none;
+  transition:color .2s ease,border-color .2s ease,background .2s ease;
 }
-@media(max-width:380px){
-  .tiered-offer-ribbon{gap:6px}
-  .ribbon-instagram-link{flex-basis:32px;width:32px;height:32px}
+.site-header nav .instagram-link:hover{
+  color:#090d0b;
+  border-color:#c8ff35;
+  background:#c8ff35;
+}
+.site-header nav .instagram-link:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:760px){
+  .site-header nav .instagram-link{display:none!important}
 }
