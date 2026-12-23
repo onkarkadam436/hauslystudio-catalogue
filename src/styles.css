@@ -946,3 +946,29 @@ html{scroll-behavior:smooth}
 @media(max-width:760px){
   .scroll-navigation-button{right:14px;bottom:76px;width:42px;height:42px}
 }
+
+
+
+/* Instagram shortcut beside Admin Space in desktop navigation */
+.site-header nav .instagram-link{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:36px;
+  height:36px;
+  padding:0;
+  border:1px solid #39463e;
+  color:#c8ff35;
+  background:transparent;
+  text-decoration:none;
+  transition:color .2s ease,border-color .2s ease,background .2s ease;
+}
+.site-header nav .instagram-link:hover{
+  color:#090d0b;
+  border-color:#c8ff35;
+  background:#c8ff35;
+}
+.site-header nav .instagram-link:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:760px){
+  .site-header nav .instagram-link{display:none!important}
+}

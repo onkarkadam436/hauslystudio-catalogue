@@ -33,6 +33,7 @@ export default function Header() {
         <NavLink to="/" end onClick={closeMobileMenu}>Collection</NavLink>
         <NavLink to="/corporate-orders" onClick={closeMobileMenu}>Corporate orders</NavLink>
         <NavLink to="/about" onClick={closeMobileMenu}>About us</NavLink>
+        <a className="instagram-link" href="https://www.instagram.com/hauslystudio.in" target="_blank" rel="noreferrer" aria-label="Follow Hausly Studio on Instagram" title="Follow us on Instagram"><Instagram size={18}/></a>
         <Link className="admin-link" to="/admin" onClick={closeMobileMenu}><Shield size={15}/> Admin Space <ArrowUpRight size={14}/></Link>
       </nav>
     </header>
