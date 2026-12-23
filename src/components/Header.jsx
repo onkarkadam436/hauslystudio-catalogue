@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { Shield, ArrowUpRight, Instagram } from 'lucide-react';
+import { Shield, ArrowUpRight, Instagram, Menu, X } from 'lucide-react';
 
 function OfferRibbon() {
   const offers = [
@@ -17,8 +18,24 @@ function OfferRibbon() {
 }
 
 export default function Header() {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const closeMobileMenu = () => setMobileMenuOpen(false);
   return <>
-    <header className="site-header"><Link className="brand" to="/"><span className="brand-mark">H</span><span>HAUSLY <small>STUDIO</small></span></Link><nav><NavLink to="/" end>Collection</NavLink><NavLink to="/about">About us</NavLink><NavLink to="/corporate-orders">Corporate orders</NavLink><a className="instagram-link" href="https://www.instagram.com/hauslystudio.in" target="_blank" rel="noreferrer" aria-label="Visit Hausly Studio on Instagram"><Instagram size={16}/> Instagram</a><Link className="admin-link" to="/admin"><Shield size={15}/> Admin Space <ArrowUpRight size={14}/></Link></nav></header>
+    <header className="site-header">
+      <div className="mobile-header-actions">
+        <a className="mobile-instagram-link" href="https://www.instagram.com/hauslystudio.in" target="_blank" rel="noreferrer" aria-label="Visit Hausly Studio on Instagram"><Instagram size={19}/></a>
+        <button className="mobile-menu-toggle" type="button" aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'} aria-expanded={mobileMenuOpen} onClick={() => setMobileMenuOpen(open => !open)}>
+          {mobileMenuOpen ? <X size={22}/> : <Menu size={22}/>}
+        </button>
+      </div>
+      <Link className="brand" to="/" onClick={closeMobileMenu}><span className="brand-mark">H</span><span>HAUSLY <small>STUDIO</small></span></Link>
+      <nav className={mobileMenuOpen ? 'mobile-menu-open' : ''} aria-label="Main navigation">
+        <NavLink to="/" end onClick={closeMobileMenu}>Collection</NavLink>
+        <NavLink to="/corporate-orders" onClick={closeMobileMenu}>Corporate orders</NavLink>
+        <NavLink to="/about" onClick={closeMobileMenu}>About us</NavLink>
+        <Link className="admin-link" to="/admin" onClick={closeMobileMenu}><Shield size={15}/> Admin Space <ArrowUpRight size={14}/></Link>
+      </nav>
+    </header>
     <OfferRibbon />
   </>;
 }
