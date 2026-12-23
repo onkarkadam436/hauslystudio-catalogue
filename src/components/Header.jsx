@@ -5,12 +5,12 @@ function OfferRibbon() {
   const offers = [
     { count: '1', discount: '7.5%' },
     { count: '2', discount: '15%' },
-    { count: '3', discount: '20%' },
+    { count: '3+', discount: '20%' },
   ];
   return (
-    <div className="offer-ribbon tiered-offer-ribbon" role="note" aria-label="Selection offers: buy 1 get 7.5 percent off, buy 2 get 15 percent off, buy 3 get 20 percent off MRP">
+    <div className="offer-ribbon tiered-offer-ribbon" role="note" aria-label="Selection offers: buy 1 get 7.5 percent off, buy 2 get 15 percent off, buy 3 or more get 20 percent off MRP">
       <div className="tiered-offer-track">
-        {offers.map(offer => <div className="tiered-offer" key={offer.count}><strong>Buy {offer.count}{offer.count === '4' ? '+' : ''}</strong><span>get {offer.discount} off</span><small>on MRP</small></div>)}
+        {offers.map(offer => <div className="tiered-offer" key={offer.count}><strong>Buy {offer.count}{offer.count === '3+' ? '' : ''}</strong><span>get {offer.discount} off</span><small>on MRP</small></div>)}
       </div>
     </div>
   );
