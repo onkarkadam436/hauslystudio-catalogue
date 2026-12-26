@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import * as XLSX from 'xlsx';
 import { LogIn, LogOut, Plus, Pencil, Trash2, Upload, X, Save, Search, Image as ImageIcon } from 'lucide-react';
 import { supabase, isSupabaseConfigured, adminUserId, adminEmail, adminUsername, isAdminUser } from '../lib/supabase';
+import { DEFAULT_WHATSAPP_NUMBER, WHATSAPP_OPTIONS, publishWhatsAppNumber } from '../lib/whatsapp';
 
 const emptyForm = { product_code: '', name: '', size: 'A4', price: '', availability: 'Available', image_url: '', is_bestseller: false };
 
@@ -16,6 +17,9 @@ export default function Admin() {
   const [productNumberSearch, setProductNumberSearch] = useState('');
   const [importing, setImporting] = useState(false);
   const [reviews, setReviews] = useState([]);
+  const [whatsAppNumber, setWhatsAppNumber] = useState(DEFAULT_WHATSAPP_NUMBER);
+  const [newWhatsAppNumber, setNewWhatsAppNumber] = useState(DEFAULT_WHATSAPP_NUMBER);
+  const [savingWhatsApp, setSavingWhatsApp] = useState(false);
   const [form, setForm] = useState(emptyForm);
   const [selectedImage, setSelectedImage] = useState(null);
   const [editing, setEditing] = useState(null);
@@ -55,6 +59,18 @@ export default function Admin() {
     else setProducts(data || []);
     const reviewResult = await supabase.from('product_reviews').select('*').order('created_at', { ascending: false });
     if (!reviewResult.error) setReviews(reviewResult.data || []);
+    const settingResult = await supabase.from('site_settings').select('setting_value').eq('setting_key', 'whatsapp_number').maybeSingle();
+    if (!settingResult.error && settingResult.data?.setting_value) { setWhatsAppNumber(settingResult.data.setting_value); setNewWhatsAppNumber(settingResult.data.setting_value); }
+  }
+
+  async function saveWhatsAppNumber(event) {
+    event.preventDefault();
+    if (!WHATSAPP_OPTIONS.some(option => option.value === newWhatsAppNumber)) { setError('Choose one of the available WhatsApp numbers.'); return; }
+    setSavingWhatsApp(true); setError(''); setMessage('');
+    const { error: saveError } = await supabase.from('site_settings').upsert({ setting_key: 'whatsapp_number', setting_value: newWhatsAppNumber, updated_at: new Date().toISOString() }, { onConflict: 'setting_key' });
+    if (saveError) setError('Could not save WhatsApp number. Run supabase_whatsapp_settings.sql in Supabase SQL Editor and try again. ' + saveError.message);
+    else { setWhatsAppNumber(newWhatsAppNumber); publishWhatsAppNumber(newWhatsAppNumber); setMessage('WhatsApp enquiry number updated successfully.'); }
+    setSavingWhatsApp(false);
   }
 
   async function login(event) {
@@ -265,6 +281,7 @@ export default function Admin() {
     <div className="admin-top"><div><span className="eyebrow">HAUSLY STUDIO</span><h1>Catalogue manager</h1><p>Add and update the frames shown on your public website.</p></div><button className="outline-button" onClick={logout} disabled={busy}><LogOut size={16}/> Sign out</button></div>
     {message && <div className="form-success" role="status">{message}</div>}
     {error && <div className="form-error" role="alert">{error}</div>}
+    <section className="admin-settings-card"><div><span className="eyebrow">PUBLIC ENQUIRIES</span><h2>WhatsApp number</h2><p>Choose which number customers contact for product enquiries, custom orders and cart enquiries.</p></div><form className="admin-whatsapp-form" onSubmit={saveWhatsAppNumber}><label htmlFor="admin-whatsapp-number">WhatsApp mobile number</label><div className="admin-whatsapp-controls"><span className="admin-whatsapp-prefix">+91</span><select id="admin-whatsapp-number" required value={newWhatsAppNumber} onChange={event=>setNewWhatsAppNumber(event.target.value)}>{WHATSAPP_OPTIONS.map(option=><option key={option.value} value={option.value}>{option.label}</option>)}</select><button className="primary-button" type="submit" disabled={savingWhatsApp}>{savingWhatsApp?'Saving…':'Save number'}</button></div><small>Current enquiry number: +{whatsAppNumber}</small></form></section>
     <section className="admin-metrics" aria-label="Catalogue analytics"><article><span>Total products</span><strong>{products.length}</strong></article><article><span>Available stock</span><strong>{products.filter(p=>['available','in stock'].includes(String(p.availability||'').toLowerCase())).length}</strong></article><article><span>Out of stock</span><strong>{products.filter(p=>String(p.availability||'').toLowerCase().includes('out of stock')||String(p.availability||'').toLowerCase().includes('unavailable')).length}</strong></article></section><div className="admin-toolbar"><strong>{visibleProducts.length} of {products.length} frame{products.length===1?'':'s'}</strong><div className="admin-toolbar-actions"><label className="admin-search"><Search size={17}/><input type="search" value={productNumberSearch} onChange={event=>setProductNumberSearch(event.target.value)} placeholder="Search product number…" aria-label="Search by product number"/></label><label className="bulk-upload-button"><Upload size={16}/>{importing?'Importing…':'Bulk upload'}<input type="file" accept=".csv,.xlsx,.xls" onChange={importProducts} disabled={importing}/></label><button className="outline-button" type="button" onClick={downloadImportTemplate}>Download template</button><button className="primary-button" onClick={openNew}><Plus size={17}/> Add new frame</button></div></div>
     {showForm && <form className="product-form" onSubmit={saveProduct}>
       <div className="form-title"><h2>{editing ? 'Edit frame' : 'Add new frame'}</h2><button type="button" className="icon-button" aria-label="Close form" onClick={()=>setShowForm(false)}><X/></button></div>
