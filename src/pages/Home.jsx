@@ -2,15 +2,18 @@ import { useEffect, useMemo, useState } from 'react';
 import { Search, Image as ImageIcon, MessageCircle, Star, Sparkles, Clock3, X, Send } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import ProductCard from '../components/ProductCard';
+import { useWhatsAppNumber } from '../lib/whatsapp';
 
 const availabilityOptions = ['Available', 'Out of stock', 'Made to order', 'Coming soon'];
 const brands = ['BMW','Mercedes','Porsche','Ferrari','Lamborghini','Audi','McLaren','JDM'];
 const statusOf = value => String(value || '').trim().toLowerCase();
 const rank = value => { const s=statusOf(value); return s==='available'||s==='in stock'?0:s==='made to order'?1:s==='coming soon'?2:s.includes('out of stock')||s.includes('unavailable')?3:4; };
 const brandOf = p => { const t=(p.name+' '+p.product_code).toLowerCase(); return brands.find(b=>b==='JDM'?/jdm|supra|skyline|rx-?7|silvia|civic type r/.test(t):t.includes(b.toLowerCase())) || 'Other'; };
-const wa = text => 'https://wa.me/917038170065?text='+encodeURIComponent(text);
+
 
 export default function Home() {
+ const whatsAppNumber = useWhatsAppNumber();
+ const wa = text => 'https://wa.me/'+whatsAppNumber+'?text='+encodeURIComponent(text);
  const [products,setProducts]=useState([]),[reviews,setReviews]=useState([]),[search,setSearch]=useState(''),[availability,setAvailability]=useState('All availability'),[category,setCategory]=useState('All'),[sizeFilter,setSizeFilter]=useState('All sizes'),[priceFilter,setPriceFilter]=useState('All prices'),[sortBy,setSortBy]=useState('featured'),[selectedProductId,setSelectedProductId]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[customOpen,setCustomOpen]=useState(false),[customName,setCustomName]=useState(''),[customIdea,setCustomIdea]=useState(''),[reviewName,setReviewName]=useState(''),[reviewText,setReviewText]=useState(''),[reviewRating,setReviewRating]=useState(5),[reviewMessage,setReviewMessage]=useState(''),[reviewOpen,setReviewOpen]=useState(false);
  useEffect(()=>{let active=true; if(!isSupabaseConfigured){setError('Supabase is not connected yet. Add your project URL and publishable key to Cloudflare environment variables.');setLoading(false);return()=>{active=false};} async function load(){
   const result=await supabase.from('products').select('*').order('created_at',{ascending:false});
