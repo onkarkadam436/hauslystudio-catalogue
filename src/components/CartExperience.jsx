@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ShoppingBag, X, Trash2, MessageCircle } from 'lucide-react';
-const STORAGE_KEY='hauslystudio-temporary-cart-v1', WHATSAPP_NUMBER='917038170065';
+import { useWhatsAppNumber } from '../lib/whatsapp';
+const STORAGE_KEY='hauslystudio-temporary-cart-v1';
 const available=value=>['available','in stock'].includes(String(value||'').trim().toLowerCase());
 const money=value=>Number(value||0).toLocaleString('en-IN');
 const discountFor=count=>count>=3?20:count===2?15:count===1?7.5:0;
 const percent=value=>Number.isInteger(value)?value+'%':value+'%';
 export default function CartExperience(){
+ const whatsappNumber = useWhatsAppNumber();
  const [items,setItems]=useState(()=>{try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');return Array.isArray(saved)?saved.filter(item=>item&&item.id&&available(item.availability)):[]}catch{return[]}});
  const [open,setOpen]=useState(false);
  const [cartNotice,setCartNotice]=useState('');
@@ -38,7 +40,7 @@ export default function CartExperience(){
   '',
   'Please confirm availability and delivery details.'
  ].join('\n');
- const whatsappUrl='https://wa.me/'+WHATSAPP_NUMBER+'?text='+encodeURIComponent(message);
+ const whatsappUrl='https://wa.me/'+whatsappNumber+'?text='+encodeURIComponent(message);
  return <>
  <button className="cart-fab" type="button" onClick={()=>setOpen(true)} aria-label={'Open cart, '+items.length+' items'}><ShoppingBag size={19}/><span>My Cart</span><b>{items.length}</b></button>
  {open&&<div className="cart-backdrop" onMouseDown={event=>{if(event.target===event.currentTarget)setOpen(false)}}><aside className="cart-panel" role="dialog" aria-modal="true" aria-label="Your cart">
